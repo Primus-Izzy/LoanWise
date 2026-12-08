@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoanWise: Loan, mortgage, affordability and refinance calculators in Google Sheets</title>
+<meta name="description" content="Loan and mortgage payments in 42 currencies, amortization schedules with charts, affordability, refinancing and side-by-side loan comparisons by interest, fees and APR.">
+<link rel="icon" href="assets/icon-128.png">
+<style>:root{--accent:hsl(113 65% 34%);--bg:#ffffff;--fg:#1d2330;--muted:#5b6475;--card:#f5f7fa;--line:#e3e7ee;--code:#eef1f6}
+@media (prefers-color-scheme:dark){:root{--bg:#11141a;--fg:#e8ebf1;--muted:#a3abba;--card:#1a1f28;--line:#2a313d;--code:#232a35}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif}
+a{color:var(--accent)}@media (prefers-color-scheme:dark){a{color:color-mix(in srgb,var(--accent) 55%,#fff)}}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+header.top{border-bottom:1px solid var(--line)}header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+header.top a.home{display:flex;align-items:center;gap:10px;color:var(--fg);text-decoration:none;font-weight:600}
+header.top nav{margin-left:auto;display:flex;gap:18px;font-size:15px}header.top nav a{color:var(--muted);text-decoration:none}
+.hero{display:grid;grid-template-columns:1fr;gap:28px;padding:48px 0 24px}
+@media(min-width:820px){.hero{grid-template-columns:1.05fr .95fr;align-items:center}}
+.hero h1{font-size:clamp(30px,5vw,44px);line-height:1.15;margin:12px 0}.hero p.lead{font-size:19px;color:var(--muted);margin:0 0 22px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--fg);background:var(--card)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}.btn[aria-disabled=true]{opacity:.7;cursor:default}
+.shot{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.shot img{display:block;width:100%;height:auto}
+section{padding:28px 0;border-top:1px solid var(--line)}section h2{font-size:24px;margin:0 0 14px}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+ol.steps{padding-left:22px}ol.steps li{margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}
+code{background:var(--code);padding:2px 6px;border-radius:6px;font-size:.85em;overflow-wrap:anywhere}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:26px 0 40px}
+.legal h1{font-size:34px;margin:36px 0 6px}.legal h2{font-size:21px;margin-top:30px}.legal p.meta{color:var(--muted)}
+.cat{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));padding:8px 0 40px}
+.cat a.item{display:flex;gap:14px;align-items:flex-start;padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--fg);text-decoration:none}
+.cat a.item:hover{border-color:var(--accent)}.cat .item p{margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--code);color:var(--muted)}</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a class="home" href="./"><img src="assets/icon-128.png" width="32" height="32" alt="">LoanWise</a>
+<nav><a href="./#features">Features</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="https://github.com/Primus-Izzy/LoanWise">GitHub</a></nav>
+</div></header>
+<main class="wrap">
+<div class="hero">
+  <div>
+    <img src="assets/icon-128.png" width="72" height="72" alt="">
+    <h1>LoanWise</h1>
+    <p class="lead">Loan, mortgage, affordability and refinance calculators in Google Sheets</p>
+    <div class="btns"><span class="btn primary" aria-disabled="true">Google Workspace Marketplace: coming soon</span><a class="btn" href="https://github.com/Primus-Izzy/LoanWise">View source on GitHub</a></div>
+  </div>
+  <div class="shot"><img src="assets/screenshot-1.png" width="1280" height="800" alt="LoanWise sidebar in a spreadsheet"></div>
+</div>
+<section><p>LoanWise is a loan and mortgage calculator that lives in your spreadsheet. Enter an amount, a yearly interest rate and a term to see the payment, the total interest, the APR including up-front fees and the payoff date. Payments can be monthly, semi-monthly, biweekly, weekly or quarterly, and an extra amount with every payment shows how much interest and time it saves.</p><p>Write any loan to a new sheet as a full amortization schedule: every payment with its date, interest, principal, extra principal and balance, plus totals, yearly totals and a chart of principal and interest per loan year. Payment dates follow the calendar and every schedule ends at exactly zero. Earlier sheets are never overwritten.</p><p>The Mortgage tab takes the property price and your contribution as a percentage or an amount, shows the loan-to-value and adds insurance, property tax and service charges to the payment. Pick a country or lending profile (Nigeria NHF and commercial, US conventional and FHA, UK, Canada, India, Australia, Kenya, Ghana, South Africa, UAE or generic) and LoanWise uses that market&#39;s name for the contribution and compares your plan with its typical minimum, as guidance rather than a lender&#39;s terms.</p><p>The Afford tab works out the highest property price an income supports at a debt-to-income limit. The Refinance tab compares the current loan with a new one, including switching costs and the break-even month. The Compare tab ranks several named loans by interest plus fees, shows each APR and saves the comparison to a sheet.</p><p>Amounts are shown in the currency you choose for the spreadsheet: 36 fiat currencies and 6 crypto assets, with the right symbol and decimals. LoanWise does not convert between currencies. An inputs sheet keeps your figures in the spreadsheet so you can edit them and load them into the sidebar.</p><p>All calculations run in your Google account and LoanWise only writes to the spreadsheet you use it in; it calls no outside services. Results are estimates: lenders may use other conventions.</p></section>
+<section id="features"><h2>Features</h2><div class="grid"><div class="card">Payment, total interest, APR with up-front fees and payoff date for monthly, semi-monthly, biweekly, weekly or quarterly payments</div><div class="card">Extra payment impact: interest and time saved by paying more with every payment</div><div class="card">Amortization schedule sheet with summary, totals, yearly totals and a principal vs interest chart</div><div class="card">Mortgage calculator: contribution as a percentage or an amount, loan-to-value, insurance, property tax and service charges</div><div class="card">13 lending profiles that name the contribution the local way and check it against the market&#39;s typical minimum</div><div class="card">Affordability from income, existing debts and a debt-to-income limit</div><div class="card">Refinance analysis with switching costs and the break-even month</div><div class="card">Comparison of several named loans by payment, interest plus fees and APR, saved to a sheet on request</div><div class="card">42 display currencies (36 fiat, 6 crypto), chosen once per spreadsheet</div><div class="card">Inputs sheet to keep loan figures in the spreadsheet and read them into the sidebar</div><div class="card">Quick Loan Calculator in the menu</div></div></section>
+<section id="how"><h2>How to use</h2><ol class="steps"><li>Open a spreadsheet and choose Extensions &gt; LoanWise &gt; Open LoanWise.</li><li>Choose the currency and the country or lending profile at the top of the sidebar.</li><li>In the Loan tab, enter the amount, rate, term and payment frequency, then click Calculate loan; click Write schedule to sheet for the full schedule.</li><li>Enter an extra amount per payment and click Calculate impact to see the savings.</li><li>Use the Mortgage, Afford and Refinance tabs for purchases, budgets and switching lenders.</li><li>In the Compare tab, fill in two or more loans and click Compare, then Write comparison to sheet to keep it.</li><li>Optionally choose Create inputs sheet, type your figures there and click Read inputs from sheet.</li></ol></section>
+<section id="install"><h2>Install</h2>
+<p>LoanWise is being reviewed for the Google Workspace Marketplace. Until then you can install it from source: the <a href="https://github.com/Primus-Izzy/LoanWise#install">README</a> explains how, with or without developer tools.</p></section>
+<section id="permissions"><h2>Permissions</h2>
+<table><thead><tr><th>Google shows</th><th>Why LoanWise needs it</th></tr></thead><tbody>
+<tr><td>View and manage the spreadsheet you use the add-on in<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>spreadsheets.<wbr>currentonly</code></td><td>Creates the amortization schedule, loan comparison and inputs sheets in the spreadsheet where the add-on is used, reads the inputs sheet, and saves the chosen currency and lending profile with that spreadsheet. No other spreadsheet is accessed.</td></tr>
+<tr><td>Display and run third-party web content in prompts and sidebars inside Google applications<br><code>https:/<wbr>/<wbr>www.<wbr>googleapis.<wbr>com/<wbr>auth/<wbr>script.<wbr>container.<wbr>ui</code></td><td>Shows the LoanWise menu, sidebar, prompts and messages inside Google Sheets.</td></tr>
+</tbody></table>
+<p>Read the <a href="privacy.html">privacy policy</a> for what happens to your data.</p></section>
+<section id="support"><h2>Support</h2><p>Questions, bugs and feature requests: <a href="https://github.com/Primus-Izzy/LoanWise/issues">open an issue on GitHub</a>. Contributions are welcome.</p></section>
+</main>
+<footer><div class="wrap">
+LoanWise is open source under the MIT License. Not affiliated with or endorsed by Google. Google Sheets and Google Workspace are trademarks of Google LLC.
+<br><a href="https://primus-izzy.github.io/">All add-ons</a> · <a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of service</a> · <a href="https://github.com/Primus-Izzy/LoanWise/issues">Support</a>
+</div></footer>
+</body>
+</html>

@@ -129,13 +129,19 @@ function getPaymentFrequencies() {
 }
 
 function getLendingProfiles() {
-  return LENDING_PROFILES.map(function (p) {
-    return {
-      id: p.id, country: p.country, currency: p.currency, equityLabel: p.equityLabel,
-      minPercent: p.minPercent || null, dtiLimit: p.dtiLimit, maxYears: p.maxYears,
-      typicalRate: p.typicalRate || null, note: p.note
-    };
-  });
+  return LENDING_PROFILES.map(publicLendingProfile_);
+}
+
+/**
+ * The fields the sidebar uses. Tiers are left out: their open-ended limits are Infinity, which
+ * cannot be sent through google.script.run.
+ */
+function publicLendingProfile_(p) {
+  return {
+    id: p.id, country: p.country, currency: p.currency, equityLabel: p.equityLabel,
+    minPercent: p.minPercent || null, dtiLimit: p.dtiLimit, maxYears: p.maxYears,
+    typicalRate: p.typicalRate || null, note: p.note
+  };
 }
 
 function getLendingProfile(id) {
@@ -262,17 +268,36 @@ function calculateRecurringCosts(costs, paymentsPerYear) {
 }
 
 /**
- * Effective annual rate including up-front fees, found by bisection on the rate
- * that makes discounted payments equal the money actually received. This is the
- * only figure that compares two offers honestly.
+ * Annual percentage rate including up-front fees (the period rate times payments
+ * per year), found by bisection on the rate that makes discounted payments equal
+ * the money actually received. This is the only figure that compares two offers
+ * honestly.
+ *
+ * `payment` is either the level payment, repeated totalPeriods times, or the list
+ * of actual payments. The list gives the exact rate when the last payment differs
+ * or extra payments shorten the loan; a level payment over the shortened count
+ * would understate it.
  */
 function calculateAPR(principal, payment, paymentsPerYear, totalPeriods, upfrontFees) {
   var net = Number(principal) - (Number(upfrontFees) || 0);
-  if (!(net > 0) || !(payment > 0) || !(totalPeriods > 0)) return null;
+  var payments = Array.isArray(payment) ? payment.map(Number) : null;
+  var level = payments ? 0 : Number(payment);
+  var periods = payments ? payments.length : Number(totalPeriods);
+  if (!(net > 0) || !(periods > 0)) return null;
+  if (payments ? payments.some(function (p) { return !(p >= 0); }) : !(level > 0)) return null;
 
   function presentValue(periodRate) {
-    if (periodRate === 0) return payment * totalPeriods;
-    return payment * (1 - Math.pow(1 + periodRate, -totalPeriods)) / periodRate;
+    if (payments) {
+      var total = 0;
+      var discount = 1;
+      for (var p = 0; p < payments.length; p++) {
+        discount = discount / (1 + periodRate);
+        total += payments[p] * discount;
+      }
+      return total;
+    }
+    if (periodRate === 0) return level * periods;
+    return level * (1 - Math.pow(1 + periodRate, -periods)) / periodRate;
   }
 
   var low = 0, high = 1;
@@ -296,13 +321,17 @@ function calculateAffordability(input) {
     var monthlyDebts = Number(input.monthlyDebts) || 0;
     var annualRate = Number(input.annualRate);
     var years = Number(input.years);
-    var equityPercent = Number(input.equityPercent);
+    // A blank contribution arrives as null (or ''), and Number(null) is 0: use the market's minimum.
+    var equityGiven = input.equityPercent !== null && input.equityPercent !== undefined && input.equityPercent !== '';
+    var equityPercent = equityGiven ? Number(input.equityPercent) : NaN;
     if (!isFinite(equityPercent)) equityPercent = profile.minPercent || 20;
     var dtiLimit = Number(input.dtiLimit) || profile.dtiLimit || 36;
 
     if (!(monthlyIncome > 0)) return { success: false, error: 'Enter a monthly income greater than zero.' };
+    if (!isFinite(monthlyDebts) || monthlyDebts < 0) return { success: false, error: 'Existing debt payments must be zero or more.' };
+    if (!isFinite(annualRate) || annualRate < 0) return { success: false, error: 'Enter an interest rate of zero or more.' };
     if (!(years > 0)) return { success: false, error: 'Enter a loan term greater than zero.' };
-    if (equityPercent >= 100) return { success: false, error: 'Contribution must be under 100%.' };
+    if (equityPercent < 0 || equityPercent >= 100) return { success: false, error: 'Contribution must be between 0% and 100%.' };
 
     var available = (monthlyIncome * (dtiLimit / 100)) - monthlyDebts;
     if (available <= 0) {
@@ -330,7 +359,7 @@ function calculateAffordability(input) {
         formatMoney(maxLoan) + '.'
     };
   } catch (error) {
-    return { success: false, error: error.toString() };
+    return { success: false, error: errorText_(error) };
   }
 }
 
@@ -374,10 +403,15 @@ function calculateRefinance(input) {
         : 'The new terms do not reduce the monthly payment.'
     };
   } catch (error) {
-    return { success: false, error: error.toString() };
+    return { success: false, error: errorText_(error) };
   }
 }
 
+/**
+ * Rounds to two decimals, half away from zero (and never returns -0).
+ */
 function round2(n) {
-  return Math.round(Number(n) * 100) / 100;
+  var value = Number(n);
+  var rounded = Math.round((Math.abs(value) + Number.EPSILON) * 100) / 100;
+  return value < 0 && rounded !== 0 ? -rounded : rounded;
 }

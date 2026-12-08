@@ -1,0 +1,64 @@
+{
+  "name": "LoanWise",
+  "tagline": "Loan, mortgage, affordability and refinance calculators in Google Sheets",
+  "shortDescription": "Loan and mortgage payments in 42 currencies, amortization schedules with charts, affordability, refinancing and side-by-side loan comparisons by interest, fees and APR.",
+  "description": "LoanWise is a loan and mortgage calculator that lives in your spreadsheet. Enter an amount, a yearly interest rate and a term to see the payment, the total interest, the APR including up-front fees and the payoff date. Payments can be monthly, semi-monthly, biweekly, weekly or quarterly, and an extra amount with every payment shows how much interest and time it saves.\n\nWrite any loan to a new sheet as a full amortization schedule: every payment with its date, interest, principal, extra principal and balance, plus totals, yearly totals and a chart of principal and interest per loan year. Payment dates follow the calendar and every schedule ends at exactly zero. Earlier sheets are never overwritten.\n\nThe Mortgage tab takes the property price and your contribution as a percentage or an amount, shows the loan-to-value and adds insurance, property tax and service charges to the payment. Pick a country or lending profile (Nigeria NHF and commercial, US conventional and FHA, UK, Canada, India, Australia, Kenya, Ghana, South Africa, UAE or generic) and LoanWise uses that market's name for the contribution and compares your plan with its typical minimum, as guidance rather than a lender's terms.\n\nThe Afford tab works out the highest property price an income supports at a debt-to-income limit. The Refinance tab compares the current loan with a new one, including switching costs and the break-even month. The Compare tab ranks several named loans by interest plus fees, shows each APR and saves the comparison to a sheet.\n\nAmounts are shown in the currency you choose for the spreadsheet: 36 fiat currencies and 6 crypto assets, with the right symbol and decimals. LoanWise does not convert between currencies. An inputs sheet keeps your figures in the spreadsheet so you can edit them and load them into the sidebar.\n\nAll calculations run in your Google account and LoanWise only writes to the spreadsheet you use it in; it calls no outside services. Results are estimates: lenders may use other conventions.",
+  "category": "Accounting & finance",
+  "features": [
+    "Payment, total interest, APR with up-front fees and payoff date for monthly, semi-monthly, biweekly, weekly or quarterly payments",
+    "Extra payment impact: interest and time saved by paying more with every payment",
+    "Amortization schedule sheet with summary, totals, yearly totals and a principal vs interest chart",
+    "Mortgage calculator: contribution as a percentage or an amount, loan-to-value, insurance, property tax and service charges",
+    "13 lending profiles that name the contribution the local way and check it against the market's typical minimum",
+    "Affordability from income, existing debts and a debt-to-income limit",
+    "Refinance analysis with switching costs and the break-even month",
+    "Comparison of several named loans by payment, interest plus fees and APR, saved to a sheet on request",
+    "42 display currencies (36 fiat, 6 crypto), chosen once per spreadsheet",
+    "Inputs sheet to keep loan figures in the spreadsheet and read them into the sidebar",
+    "Quick Loan Calculator in the menu"
+  ],
+  "howToUse": [
+    "Open a spreadsheet and choose Extensions > LoanWise > Open LoanWise.",
+    "Choose the currency and the country or lending profile at the top of the sidebar.",
+    "In the Loan tab, enter the amount, rate, term and payment frequency, then click Calculate loan; click Write schedule to sheet for the full schedule.",
+    "Enter an extra amount per payment and click Calculate impact to see the savings.",
+    "Use the Mortgage, Afford and Refinance tabs for purchases, budgets and switching lenders.",
+    "In the Compare tab, fill in two or more loans and click Compare, then Write comparison to sheet to keep it.",
+    "Optionally choose Create inputs sheet, type your figures there and click Read inputs from sheet."
+  ],
+  "scopes": [
+    {
+      "scope": "https://www.googleapis.com/auth/spreadsheets.currentonly",
+      "why": "Creates the amortization schedule, loan comparison and inputs sheets in the spreadsheet where the add-on is used, reads the inputs sheet, and saves the chosen currency and lending profile with that spreadsheet. No other spreadsheet is accessed."
+    },
+    {
+      "scope": "https://www.googleapis.com/auth/script.container.ui",
+      "why": "Shows the LoanWise menu, sidebar, prompts and messages inside Google Sheets."
+    }
+  ],
+  "dataUse": [
+    "LoanWise uses only the figures you type into its sidebar, prompts or inputs sheet.",
+    "Schedules, comparisons and the inputs sheet are written to the spreadsheet where you use the add-on; the chosen currency and lending profile are saved in that spreadsheet's document properties.",
+    "No data leaves Google: the add-on calls no external services, loads no third-party scripts and collects no analytics."
+  ],
+  "externalServices": [],
+  "keywords": [
+    "loan calculator",
+    "mortgage calculator",
+    "amortization schedule",
+    "APR",
+    "affordability",
+    "refinance",
+    "loan comparison",
+    "equity contribution",
+    "down payment",
+    "currency"
+  ],
+  "screenshot": {
+    "open": "openSidebar",
+    "setup": [
+      { "fn": "setSelectedCurrency", "args": ["USD"] },
+      { "fn": "createAmortizationSheet", "args": [{ "principal": 250000, "annualRate": 6.5, "years": 30, "frequency": "monthly", "startDate": "2027-01-01", "upfrontFees": 2500 }] }
+    ]
+  }
+}

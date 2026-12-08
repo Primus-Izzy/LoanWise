@@ -130,6 +130,11 @@
             background: #1b5e20;
         }
 
+        .btn:disabled {
+            background: #9aa0a6;
+            cursor: wait;
+        }
+
         .btn-secondary {
             background: #6c757d;
         }
@@ -220,6 +225,36 @@
             color: #2e7d32;
         }
 
+        .scenario-result.best {
+            border-color: #2e7d32;
+            background: #f1f8f1;
+        }
+
+        .split-bar {
+            display: flex;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-top: 8px;
+            background: #e0e0e0;
+        }
+
+        .split-principal {
+            background: #2e7d32;
+        }
+
+        .split-interest {
+            background: #f9a825;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
+        }
+
         .kv {
             display: flex;
             justify-content: space-between;
@@ -295,7 +330,7 @@
         }
     </style>
 </head>
-<body>
+<body data-initial-tab="<?= initialTab ?>">
     <div class="header">
         <h2>&#128176; LoanWise</h2>
         <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
@@ -319,11 +354,11 @@
 
     <!-- Tabs -->
     <div class="tabs">
-        <button class="tab active" onclick="showTab('loan', this)">Loan</button>
-        <button class="tab" onclick="showTab('mortgage', this)">Mortgage</button>
-        <button class="tab" onclick="showTab('afford', this)">Afford</button>
-        <button class="tab" onclick="showTab('refi', this)">Refinance</button>
-        <button class="tab" onclick="showTab('compare', this)">Compare</button>
+        <button class="tab active" data-tab="loan" onclick="showTab('loan', this)">Loan</button>
+        <button class="tab" data-tab="mortgage" onclick="showTab('mortgage', this)">Mortgage</button>
+        <button class="tab" data-tab="afford" onclick="showTab('afford', this)">Afford</button>
+        <button class="tab" data-tab="refi" onclick="showTab('refi', this)">Refinance</button>
+        <button class="tab" data-tab="compare" onclick="showTab('compare', this)">Compare</button>
     </div>
 
     <!-- Loan tab -->
@@ -371,8 +406,9 @@
                 <input type="date" id="loanStartDate">
             </div>
 
-            <button class="btn" onclick="calculateLoan()">Calculate loan</button>
-            <button class="btn btn-secondary" onclick="writeLoanSchedule()">Write schedule to sheet</button>
+            <button class="btn" id="calculateLoanButton" onclick="calculateLoan()">Calculate loan</button>
+            <button class="btn btn-secondary" id="writeLoanButton" onclick="writeLoanSchedule()">Write schedule to sheet</button>
+            <div class="hint">The sheet lists every payment, with totals, yearly totals and a principal vs interest chart. Earlier sheets are never overwritten.</div>
 
             <div id="loanResult"></div>
         </div>
@@ -382,8 +418,8 @@
                 <span class="icon">&#128161;</span>
                 Extra payment impact
             </div>
-            <div class="hint">Uses the loan amount, rate, term and extra payment above.</div>
-            <button class="btn btn-secondary" onclick="calculateLoanImpact()">Calculate impact</button>
+            <div class="hint">Uses the loan above, paying the "Extra per payment" amount with every payment, straight to principal.</div>
+            <button class="btn btn-secondary" id="impactButton" onclick="calculateLoanImpact()">Calculate impact</button>
             <div id="impactResult"></div>
         </div>
     </div>
@@ -459,8 +495,8 @@
                 <input type="date" id="mortgageStartDate">
             </div>
 
-            <button class="btn" onclick="calculateMortgageNow()">Calculate mortgage</button>
-            <button class="btn btn-secondary" onclick="writeMortgageSchedule()">Write schedule to sheet</button>
+            <button class="btn" id="calculateMortgageButton" onclick="calculateMortgageNow()">Calculate mortgage</button>
+            <button class="btn btn-secondary" id="writeMortgageButton" onclick="writeMortgageSchedule()">Write schedule to sheet</button>
 
             <div id="mortgageResult"></div>
         </div>
@@ -505,7 +541,7 @@
                 </div>
             </div>
 
-            <button class="btn" onclick="calculateAffordabilityNow()">Calculate affordability</button>
+            <button class="btn" id="affordButton" onclick="calculateAffordabilityNow()">Calculate affordability</button>
 
             <div id="affordResult"></div>
         </div>
@@ -551,7 +587,7 @@
                 <input type="number" id="refiCosts" min="0" step="any">
             </div>
 
-            <button class="btn" onclick="calculateRefinanceNow()">Compare with current loan</button>
+            <button class="btn" id="refiButton" onclick="calculateRefinanceNow()">Compare with current loan</button>
 
             <div id="refiResult"></div>
         </div>
@@ -568,8 +604,8 @@
             <div id="scenariosContainer"></div>
 
             <button class="btn btn-secondary btn-small" onclick="addScenario()">Add scenario</button>
-            <button class="btn" onclick="compareScenarios()">Compare</button>
-            <button class="btn btn-secondary" onclick="writeComparisonSheet()">Write comparison to sheet</button>
+            <button class="btn" id="compareButton" onclick="compareScenarios()">Compare</button>
+            <button class="btn btn-secondary" id="writeComparisonButton" onclick="writeComparisonSheet()">Write comparison to sheet</button>
 
             <div id="comparisonResult"></div>
         </div>
@@ -582,8 +618,8 @@
             Inputs sheet
         </div>
         <div class="hint">Keep loan values in the spreadsheet and pull them into the tab you are on.</div>
-        <button class="btn btn-secondary" onclick="createInputsSheet()">Create inputs sheet</button>
-        <button class="btn btn-secondary" onclick="readInputs()">Read inputs from sheet</button>
+        <button class="btn btn-secondary" id="createInputsButton" onclick="createInputsSheet()">Create inputs sheet</button>
+        <button class="btn btn-secondary" id="readInputsButton" onclick="readInputs()">Read inputs from sheet</button>
         <div id="toolsStatus"></div>
     </div>
 
@@ -707,6 +743,12 @@
             node.appendChild(d);
         }
 
+        /* A button stays disabled while its request runs, so a double click cannot create two sheets. */
+        function busy(id, on) {
+            var button = el(id);
+            if (button) button.disabled = !!on;
+        }
+
         /* ---------- formatting: uses the currency the server returned ---------- */
 
         function fmtMoney(value) {
@@ -714,9 +756,10 @@
             if (value === null || value === undefined || value === '' || !isFinite(n)) return '—';
             var decimals = selectedCurrency ? selectedCurrency.decimals : 2;
             var symbol = selectedCurrency ? selectedCurrency.symbol : '';
-            var parts = n.toFixed(decimals).split('.');
+            var parts = Math.abs(n).toFixed(decimals).split('.');
             parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
-            return symbol + parts.join('.');
+            var negative = n < 0 && Number(parts.join('.')) !== 0;
+            return (negative ? '-' : '') + symbol + parts.join('.');
         }
 
         function fmtPercent(value) {
@@ -733,6 +776,8 @@
 
         function fmtDate(value) {
             if (!value) return '—';
+            // The server sends dates as 'yyyy-mm-dd' in the spreadsheet's time zone.
+            if (/^\d{4}-\d{2}-\d{2}$/.test(String(value))) return String(value);
             var d = new Date(value);
             if (isNaN(d.getTime())) return '—';
             return d.toISOString().slice(0, 10);
@@ -765,6 +810,10 @@
         document.addEventListener('DOMContentLoaded', function () {
             setValue('loanStartDate', todayISO());
             setValue('mortgageStartDate', todayISO());
+            // Extensions > LoanWise > Compare Loans opens the sidebar on the Compare tab.
+            var initial = document.body.getAttribute('data-initial-tab');
+            var initialButton = initial ? document.querySelector('.tab[data-tab="' + initial + '"]') : null;
+            if (initialButton && el(initial + '-tab')) showTab(initial, initialButton);
             loadOptions();
         });
 
@@ -779,6 +828,12 @@
             if (!options) return;
             selectedCurrency = options.selectedCurrency || null;
             frequencies = options.frequencies || [];
+            // The spreadsheet's date replaces the browser's while the user has not changed it.
+            if (options.today) {
+                ['loanStartDate', 'mortgageStartDate'].forEach(function (id) {
+                    if (el(id) && el(id).value === todayISO()) setValue(id, options.today);
+                });
+            }
             profiles = options.profiles || [];
             equityLabel = options.equityLabel || equityLabel;
 
@@ -947,31 +1002,41 @@
             var data = loanInputsValid('loanResult');
             if (!data) return;
             setLoading('loanResult', 'Calculating…');
+            busy('calculateLoanButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('calculateLoanButton', false);
                     if (!result || !result.success) {
                         showError('loanResult', (result && result.error) || 'The calculation did not return a result.');
                         return;
                     }
                     renderLoanSummary('loanResult', result.summary, null);
                 })
-                .withFailureHandler(failInto('loanResult'))
-                .generateAmortizationSchedule(data);
+                .withFailureHandler(function (error) {
+                    busy('calculateLoanButton', false);
+                    showError('loanResult', error);
+                })
+                .calculateLoanSummary(data);
         }
 
         function writeLoanSchedule() {
             var data = loanInputsValid('loanResult');
             if (!data) return;
             setLoading('loanResult', 'Writing schedule to a new sheet…');
+            busy('writeLoanButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('writeLoanButton', false);
                     if (!result || !result.success) {
                         showError('loanResult', (result && result.error) || 'The schedule could not be written.');
                         return;
                     }
                     renderLoanSummary('loanResult', result.summary, result.message);
                 })
-                .withFailureHandler(failInto('loanResult'))
+                .withFailureHandler(function (error) {
+                    busy('writeLoanButton', false);
+                    showError('loanResult', error);
+                })
                 .createAmortizationSheet(data);
         }
 
@@ -988,16 +1053,20 @@
 
             headlineInto(node, fmtMoney(summary.monthlyPayment), 'Payment per period (' + summary.frequency + ')');
 
+            var hasCosts = Number(summary.recurringPerPeriod) > 0;
             gridInto(node, [
                 ['Total interest', fmtMoney(summary.totalInterest)],
                 ['Total paid', fmtMoney(summary.totalAmount)],
-                ['Total cost of borrowing', fmtMoney(summary.totalCostOfBorrowing)],
+                [hasCosts ? 'Total incl. fees & running costs' : 'Total incl. fees', fmtMoney(summary.totalCostOfBorrowing)],
                 ['APR (with fees)', fmtPercent(summary.apr)],
                 ['Payments', fmtCount(summary.totalPayments)],
                 ['Payoff date', fmtDate(summary.payoffDate)]
             ]);
 
-            if (Number(summary.recurringPerPeriod) > 0) {
+            if (summary.finalPayment !== undefined && summary.finalPayment !== summary.monthlyPayment) {
+                rowsInto(node, [['Last payment', fmtMoney(summary.finalPayment)]]);
+            }
+            if (hasCosts) {
                 rowsInto(node, [
                     ['Payment incl. running costs', fmtMoney(summary.paymentWithCosts)],
                     ['Running costs per year', fmtMoney(summary.recurringAnnual)]
@@ -1006,6 +1075,36 @@
             if (Number(summary.upfrontFees) > 0) {
                 rowsInto(node, [['Up-front fees', fmtMoney(summary.upfrontFees)]]);
             }
+            splitBarInto(node, summary.interestShare);
+        }
+
+        /* Principal vs interest share of the total paid, as a bar. */
+        function splitBarInto(node, interestShare) {
+            var interest = Number(interestShare);
+            if (!isFinite(interest)) return;
+            var principal = Math.round((100 - interest) * 10) / 10;
+            var bar = document.createElement('div');
+            bar.className = 'split-bar';
+            bar.setAttribute('role', 'img');
+            bar.setAttribute('aria-label', 'Principal ' + principal + '%, interest ' + interest + '% of the total paid');
+            var p = document.createElement('div');
+            p.className = 'split-principal';
+            p.style.width = principal + '%';
+            var i = document.createElement('div');
+            i.className = 'split-interest';
+            i.style.width = interest + '%';
+            bar.appendChild(p);
+            bar.appendChild(i);
+            node.appendChild(bar);
+            var legend = document.createElement('div');
+            legend.className = 'legend';
+            var left = document.createElement('span');
+            left.textContent = 'Principal ' + principal + '%';
+            var right = document.createElement('span');
+            right.textContent = 'Interest ' + interest + '%';
+            legend.appendChild(left);
+            legend.appendChild(right);
+            node.appendChild(legend);
         }
 
         function calculateLoanImpact() {
@@ -1015,8 +1114,10 @@
             if (!(extra > 0)) { showError('impactResult', 'Enter an extra payment greater than zero.'); return; }
 
             setLoading('impactResult', 'Calculating impact…');
+            busy('impactButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('impactButton', false);
                     if (!result || !result.success) {
                         showError('impactResult', (result && result.error) || 'The impact could not be calculated.');
                         return;
@@ -1025,15 +1126,19 @@
                     var impact = result.impact;
                     rowsInto(node, [
                         ['Interest saved', fmtMoney(impact.interestSaved)],
-                        ['Payments saved', fmtCount(impact.monthsSaved)],
-                        ['Years saved', fmtCount(impact.yearsSaved)],
+                        ['Payments saved', fmtCount(impact.paymentsSaved)],
+                        ['Time saved', impact.paymentsSaved > 0 ? impact.timeSavedLabel : 'less than one payment'],
                         ['New total interest', fmtMoney(impact.newTotalInterest)],
-                        ['New payment count', fmtCount(impact.newPayoffTime)]
+                        ['New payment count', fmtCount(impact.newPayoffTime)],
+                        ['New payoff date', fmtDate(impact.newPayoffDate)]
                     ]);
-                    caveatInto(node, 'Impact is calculated on monthly payments from today.');
+                    caveatInto(node, fmtMoney(impact.extraPayment) + ' extra with every ' + impact.frequency + ' payment, applied to principal.');
                 })
-                .withFailureHandler(failInto('impactResult'))
-                .calculateExtraPaymentImpact(data.principal, data.annualRate, data.years, extra);
+                .withFailureHandler(function (error) {
+                    busy('impactButton', false);
+                    showError('impactResult', error);
+                })
+                .calculateExtraPaymentImpact(data);
         }
 
         /* ---------- Mortgage tab: percent and amount derive each other ---------- */
@@ -1104,8 +1209,10 @@
             var data = mortgageInputsValid();
             if (!data) return;
             setLoading('mortgageResult', 'Calculating…');
+            busy('calculateMortgageButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('calculateMortgageButton', false);
                     if (!result || !result.success) {
                         showError('mortgageResult', (result && result.error) || 'The mortgage could not be calculated.');
                         return;
@@ -1113,7 +1220,10 @@
                     lastMortgageInput = data;
                     renderMortgage(result);
                 })
-                .withFailureHandler(failInto('mortgageResult'))
+                .withFailureHandler(function (error) {
+                    busy('calculateMortgageButton', false);
+                    showError('mortgageResult', error);
+                })
                 .calculateMortgage(data);
         }
 
@@ -1132,7 +1242,7 @@
                 ['Payment incl. costs', fmtMoney(summary.paymentWithCosts)],
                 ['APR (with fees)', fmtPercent(summary.apr)],
                 ['Total interest', fmtMoney(summary.totalInterest)],
-                ['Total cost', fmtMoney(summary.totalCostOfBorrowing)]
+                ['Total incl. fees & costs', fmtMoney(summary.totalCostOfBorrowing)]
             ]);
 
             rowsInto(node, [
@@ -1162,38 +1272,23 @@
                 showError('mortgageResult', 'Calculate the mortgage first, then write its schedule.');
                 return;
             }
+            // The schedule of the mortgage calculated last, so the sheet matches the figures shown.
             setLoading('mortgageResult', 'Writing schedule to a new sheet…');
+            busy('writeMortgageButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('writeMortgageButton', false);
                     if (!result || !result.success) {
                         showError('mortgageResult', (result && result.error) || 'The schedule could not be written.');
                         return;
                     }
                     renderLoanSummary('mortgageResult', result.summary, result.message);
                 })
-                .withFailureHandler(failInto('mortgageResult'))
-                .createAmortizationSheet(mortgageScheduleData());
-        }
-
-        function mortgageScheduleData() {
-            var price = num('mortgagePrice');
-            var amount = num('mortgageEquityAmount');
-            var percent = num('mortgageEquityPercent');
-            var contribution = isFinite(amount) ? amount : (price * (percent / 100));
-            return {
-                principal: price - contribution,
-                annualRate: num('mortgageRate'),
-                years: num('mortgageYears'),
-                startDate: el('mortgageStartDate').value || todayISO(),
-                extraPayment: numOr0('mortgageExtra'),
-                frequency: el('mortgageFrequency').value || 'monthly',
-                upfrontFees: numOr0('mortgageFees'),
-                recurringCosts: {
-                    annualInsurance: numOr0('mortgageInsurance'),
-                    annualPropertyTax: numOr0('mortgageTax'),
-                    annualServiceCharge: numOr0('mortgageService')
-                }
-            };
+                .withFailureHandler(function (error) {
+                    busy('writeMortgageButton', false);
+                    showError('mortgageResult', error);
+                })
+                .createMortgageScheduleSheet(lastMortgageInput);
         }
 
         /* ---------- Affordability tab ---------- */
@@ -1217,8 +1312,10 @@
             };
 
             setLoading('affordResult', 'Calculating…');
+            busy('affordButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('affordButton', false);
                     if (!result || !result.success) {
                         showError('affordResult', (result && result.error) || 'Affordability could not be calculated.');
                         return;
@@ -1237,7 +1334,10 @@
                     ]);
                     noteInto(node, result.message);
                 })
-                .withFailureHandler(failInto('affordResult'))
+                .withFailureHandler(function (error) {
+                    busy('affordButton', false);
+                    showError('affordResult', error);
+                })
                 .calculateAffordability(payload);
         }
 
@@ -1250,19 +1350,26 @@
                 showError('refiResult', 'Enter both loan terms in years.');
                 return;
             }
+            // A blank rate is not 0%: both rates are needed for an honest comparison.
+            if (!(num('refiRate') >= 0) || !(num('refiNewRate') >= 0)) {
+                showError('refiResult', 'Enter the current and the new interest rate (0 or more).');
+                return;
+            }
 
             var payload = {
                 currentBalance: balance,
-                currentRate: numOr0('refiRate'),
+                currentRate: num('refiRate'),
                 remainingYears: num('refiYears'),
-                newRate: numOr0('refiNewRate'),
+                newRate: num('refiNewRate'),
                 newYears: num('refiNewYears'),
                 switchingCosts: numOr0('refiCosts')
             };
 
             setLoading('refiResult', 'Comparing…');
+            busy('refiButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('refiButton', false);
                     if (!result || !result.success) {
                         showError('refiResult', (result && result.error) || 'The refinance could not be compared.');
                         return;
@@ -1285,7 +1392,10 @@
                     }
                     caveatInto(node, 'Refinance figures are compared on a monthly schedule.');
                 })
-                .withFailureHandler(failInto('refiResult'))
+                .withFailureHandler(function (error) {
+                    busy('refiButton', false);
+                    showError('refiResult', error);
+                })
                 .calculateRefinance(payload);
         }
 
@@ -1311,6 +1421,8 @@
             block.innerHTML =
                 '<div class="scenario-title">Scenario ' + escapeHtml(n) +
                 ' <button type="button" class="btn btn-small" onclick="removeScenario(' + escapeHtml(n) + ')" style="float: right; background: #dc3545;">Remove</button></div>' +
+                '<div class="form-group"><label for="scenName' + escapeHtml(n) + '">Name (optional):</label>' +
+                '<input type="text" id="scenName' + escapeHtml(n) + '" maxlength="60" placeholder="e.g. Bank A, 20 years"></div>' +
                 '<div class="form-row">' +
                   '<div class="form-group"><label for="scenAmount' + escapeHtml(n) + '">Amount:</label>' +
                   '<input type="number" id="scenAmount' + escapeHtml(n) + '" min="0" step="any"></div>' +
@@ -1342,20 +1454,25 @@
             }
         }
 
+        /* A blank field is sent as '' (not NaN), so the server can tell a blank scenario from a bad one. */
+        function numOrBlank(id) {
+            var v = num(id);
+            return isFinite(v) ? v : '';
+        }
+
         function collectScenarios() {
             var scenarios = [];
             var blocks = document.querySelectorAll('.scenario-input');
             for (var i = 0; i < blocks.length; i++) {
                 var id = blocks[i].id.replace('scenario', '');
-                var amount = num('scenAmount' + id);
-                var rate = num('scenRate' + id);
-                var years = num('scenYears' + id);
-                if (!(amount > 0) || !isFinite(rate) || !(years > 0)) continue;
                 var freq = el('scenFrequency' + id);
+                var name = el('scenName' + id);
                 scenarios.push({
-                    principal: amount,
-                    annualRate: rate,
-                    years: years,
+                    name: name ? name.value : '',
+                    label: 'Scenario ' + id,
+                    principal: numOrBlank('scenAmount' + id),
+                    annualRate: numOrBlank('scenRate' + id),
+                    years: numOrBlank('scenYears' + id),
                     frequency: freq && freq.value ? freq.value : 'monthly',
                     upfrontFees: numOr0('scenFees' + id),
                     extraPayment: 0,
@@ -1367,44 +1484,47 @@
 
         function compareScenarios() {
             var scenarios = collectScenarios();
-            if (scenarios.length < 2) {
-                showError('comparisonResult', 'Fill in at least two scenarios with an amount, a rate and a term.');
-                return;
-            }
-            lastComparisonScenarios = scenarios;
             setLoading('comparisonResult', 'Comparing…');
+            busy('compareButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('compareButton', false);
                     if (!result || !result.success) {
                         showError('comparisonResult', (result && result.error) || 'The scenarios could not be compared.');
                         return;
                     }
-                    renderComparison(result.comparisons, null);
+                    lastComparisonScenarios = scenarios;
+                    renderComparison(result, null);
                 })
-                .withFailureHandler(failInto('comparisonResult'))
+                .withFailureHandler(function (error) {
+                    busy('compareButton', false);
+                    showError('comparisonResult', error);
+                })
                 .compareLoanScenarios(scenarios);
         }
 
         function writeComparisonSheet() {
             var scenarios = lastComparisonScenarios || collectScenarios();
-            if (scenarios.length < 2) {
-                showError('comparisonResult', 'Fill in at least two scenarios with an amount, a rate and a term.');
-                return;
-            }
             setLoading('comparisonResult', 'Writing comparison to a new sheet…');
+            busy('writeComparisonButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('writeComparisonButton', false);
                     if (!result || !result.success) {
                         showError('comparisonResult', (result && result.error) || 'The comparison could not be written.');
                         return;
                     }
-                    renderComparison(result.comparisons, result.message);
+                    lastComparisonScenarios = scenarios;
+                    renderComparison(result, result.message);
                 })
-                .withFailureHandler(failInto('comparisonResult'))
+                .withFailureHandler(function (error) {
+                    busy('writeComparisonButton', false);
+                    showError('comparisonResult', error);
+                })
                 .createComparisonSheet(scenarios);
         }
 
-        function renderComparison(comparisons, message) {
+        function renderComparison(result, message) {
             var node = clear('comparisonResult');
             if (!node) return;
 
@@ -1414,61 +1534,82 @@
                 msg.textContent = message;
                 node.appendChild(msg);
             }
+            var comparisons = result && result.comparisons;
             if (!comparisons || !comparisons.length) {
                 noteInto(node, 'No scenarios were returned.', 'warn');
                 return;
             }
 
-            comparisons.forEach(function (comp) {
+            comparisons.forEach(function (comp, index) {
                 var card = document.createElement('div');
-                card.className = 'scenario-result';
+                card.className = 'scenario-result' + (index === result.lowestCostIndex ? ' best' : '');
                 var title = document.createElement('h4');
                 title.textContent = comp.scenario;
                 card.appendChild(title);
                 rowsInto(card, [
                     ['Amount', fmtMoney(comp.principal)],
                     ['Rate', fmtPercent(comp.rate)],
-                    ['Term', fmtCount(comp.years) + ' years'],
+                    ['Term', fmtCount(comp.years) + ' years, ' + comp.frequency],
                     ['Payment', fmtMoney(comp.monthlyPayment)],
                     ['Total interest', fmtMoney(comp.totalInterest)],
+                    ['Up-front fees', fmtMoney(comp.upfrontFees)],
+                    ['Interest + fees', fmtMoney(comp.costOfBorrowing)],
+                    ['APR (with fees)', fmtPercent(comp.apr)],
                     ['Total paid', fmtMoney(comp.totalAmount)],
-                    ['Saving vs Loan 1', fmtMoney(comp.savings)]
+                    ['Saving vs first', index === 0 ? '—' : fmtMoney(comp.savings)]
                 ]);
                 node.appendChild(card);
             });
+
+            var cheapest = comparisons[result.lowestCostIndex];
+            var lowestPayments = comparisons[result.lowestPaymentIndex];
+            if (cheapest && lowestPayments) {
+                noteInto(node, 'Lowest interest plus fees: ' + cheapest.scenario + '. Lowest payments over a year: ' + lowestPayments.scenario + '.', 'ok');
+            }
+            caveatInto(node, '"Saving vs first" is the difference in interest plus up-front fees from the first scenario.');
         }
 
         /* ---------- Inputs sheet ---------- */
 
         function createInputsSheet() {
             setLoading('toolsStatus', 'Creating the inputs sheet…');
+            busy('createInputsButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('createInputsButton', false);
                     if (!result || !result.success) {
                         showError('toolsStatus', (result && result.error) || 'The inputs sheet could not be created.');
                         return;
                     }
                     successInto('toolsStatus', result.message);
                 })
-                .withFailureHandler(failInto('toolsStatus'))
+                .withFailureHandler(function (error) {
+                    busy('createInputsButton', false);
+                    showError('toolsStatus', error);
+                })
                 .setupInputsSheet();
         }
 
         function readInputs() {
             setLoading('toolsStatus', 'Reading the inputs sheet…');
+            busy('readInputsButton', true);
             google.script.run
                 .withSuccessHandler(function (result) {
+                    busy('readInputsButton', false);
                     if (!result || !result.success) {
                         showError('toolsStatus', (result && result.error) || 'The inputs sheet could not be read.');
                         return;
                     }
-                    applyInputs(result.inputs);
+                    applyInputs(result.inputs, result.warnings);
                 })
-                .withFailureHandler(failInto('toolsStatus'))
+                .withFailureHandler(function (error) {
+                    busy('readInputsButton', false);
+                    showError('toolsStatus', error);
+                })
                 .readInputsFromSheet();
         }
 
-        function applyInputs(inputs) {
+        function applyInputs(inputs, warnings) {
             if (!inputs) {
                 showError('toolsStatus', 'The inputs sheet returned no values.');
                 return;
@@ -1529,6 +1670,7 @@
             }
 
             successInto('toolsStatus', 'Inputs loaded into the ' + activeTab + ' tab.');
+            if (warnings && warnings.length) noteInto(el('toolsStatus'), warnings.join(' '), 'warn');
         }
 
         function setSelectValue(id, value) {

@@ -12,8 +12,8 @@
 
         .header {
             text-align: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
             border-bottom: 1px solid #e0e0e0;
         }
 
@@ -25,6 +25,7 @@
 
         .tabs {
             display: flex;
+            flex-wrap: wrap;
             margin-bottom: 16px;
             background: white;
             border-radius: 8px;
@@ -33,12 +34,14 @@
         }
 
         .tab {
-            flex: 1;
-            padding: 12px;
+            flex: 1 1 33%;
+            padding: 10px 4px;
             background: #f8f9fa;
             border: none;
+            border-bottom: 1px solid #e8e8e8;
             cursor: pointer;
-            font-size: 14px;
+            font-size: 12px;
+            font-family: Arial, sans-serif;
         }
 
         .tab.active {
@@ -75,6 +78,13 @@
             margin-right: 8px;
         }
 
+        .subheading {
+            font-weight: bold;
+            font-size: 13px;
+            color: #444;
+            margin: 14px 0 8px 0;
+        }
+
         .form-group {
             margin-bottom: 12px;
         }
@@ -92,6 +102,7 @@
             border: 1px solid #ddd;
             border-radius: 4px;
             font-size: 13px;
+            font-family: Arial, sans-serif;
             box-sizing: border-box;
         }
 
@@ -109,8 +120,10 @@
             border-radius: 4px;
             cursor: pointer;
             font-size: 14px;
-            margin: 4px 2px;
+            font-family: Arial, sans-serif;
+            margin: 4px 0;
             width: 100%;
+            box-sizing: border-box;
         }
 
         .btn:hover {
@@ -140,9 +153,16 @@
         }
 
         .payment-amount {
-            font-size: 24px;
+            font-size: 22px;
             font-weight: bold;
             color: #2e7d32;
+            word-break: break-word;
+        }
+
+        .payment-caption {
+            font-size: 12px;
+            color: #555;
+            margin-top: 4px;
         }
 
         .summary-grid {
@@ -157,6 +177,7 @@
             padding: 8px;
             border-radius: 4px;
             text-align: center;
+            min-width: 0;
         }
 
         .summary-label {
@@ -167,27 +188,9 @@
 
         .summary-value {
             font-weight: bold;
+            font-size: 13px;
             color: #2e7d32;
-        }
-
-        .comparison-table {
-            width: 100%;
-            border-collapse: collapse;
-            font-size: 12px;
-            margin-top: 12px;
-        }
-
-        .comparison-table th,
-        .comparison-table td {
-            border: 1px solid #ddd;
-            padding: 6px;
-            text-align: center;
-        }
-
-        .comparison-table th {
-            background: #2e7d32;
-            color: white;
-            font-weight: bold;
+            word-break: break-word;
         }
 
         .scenario-input {
@@ -201,31 +204,75 @@
             font-weight: bold;
             margin-bottom: 8px;
             color: #2e7d32;
+            font-size: 13px;
         }
 
-        .impact-display {
-            background: #fff3cd;
-            padding: 12px;
+        .scenario-result {
+            border: 1px solid #e0e0e0;
             border-radius: 4px;
-            margin-top: 12px;
+            padding: 10px;
+            margin-top: 10px;
         }
 
-        .impact-title {
-            font-weight: bold;
-            color: #856404;
-            margin-bottom: 8px;
+        .scenario-result h4 {
+            margin: 0 0 6px 0;
+            font-size: 13px;
+            color: #2e7d32;
         }
 
-        .impact-item {
+        .kv {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 4px;
+            gap: 8px;
+            font-size: 12px;
+            padding: 3px 0;
+            border-bottom: 1px dotted #eee;
+        }
+
+        .kv .kv-label {
+            color: #666;
+        }
+
+        .kv .kv-value {
+            font-weight: bold;
+            text-align: right;
+            word-break: break-word;
+        }
+
+        .note {
+            background: #eef4ff;
+            border-left: 3px solid #4285f4;
+            color: #24406b;
+            padding: 8px 10px;
+            border-radius: 3px;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+
+        .note-ok {
+            background: #e8f5e8;
+            border-left-color: #2e7d32;
+            color: #1b5e20;
+        }
+
+        .note-warn {
+            background: #fff3cd;
+            border-left-color: #f0ad4e;
+            color: #856404;
+        }
+
+        .caveat {
+            font-size: 11px;
+            color: #666;
+            font-style: italic;
+            margin-top: 8px;
         }
 
         .loading {
             text-align: center;
-            padding: 20px;
+            padding: 14px;
             color: #666;
+            font-size: 13px;
         }
 
         .success {
@@ -238,435 +285,1261 @@
             color: #dc3545;
             font-size: 13px;
             margin-top: 8px;
+            word-break: break-word;
+        }
+
+        .hint {
+            font-size: 11px;
+            color: #666;
+            margin-top: 4px;
         }
     </style>
 </head>
 <body>
     <div class="header">
-        <h2>💰 LoanWise</h2>
+        <h2>&#128176; LoanWise</h2>
         <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
-            Smart loan analysis and amortization tools
+            Loans, mortgages, affordability and refinancing
         </p>
+    </div>
+
+    <!-- Settings: always visible -->
+    <div class="section">
+        <div class="form-group">
+            <label for="currencySelect">Currency:</label>
+            <select id="currencySelect" onchange="onCurrencyChange()"></select>
+        </div>
+        <div class="form-group">
+            <label for="profileSelect">Country / lending profile:</label>
+            <select id="profileSelect" onchange="onProfileChange()"></select>
+        </div>
+        <div id="profileNote" class="caveat"></div>
+        <div id="settingsStatus"></div>
     </div>
 
     <!-- Tabs -->
     <div class="tabs">
-        <button class="tab active" onclick="showTab('calculator')">Calculator</button>
-        <button class="tab" onclick="showTab('schedule')">Schedule</button>
-        <button class="tab" onclick="showTab('comparison')">Compare</button>
+        <button class="tab active" onclick="showTab('loan', this)">Loan</button>
+        <button class="tab" onclick="showTab('mortgage', this)">Mortgage</button>
+        <button class="tab" onclick="showTab('afford', this)">Afford</button>
+        <button class="tab" onclick="showTab('refi', this)">Refinance</button>
+        <button class="tab" onclick="showTab('compare', this)">Compare</button>
     </div>
 
-    <!-- Calculator Tab -->
-    <div id="calculator-tab" class="tab-content active">
+    <!-- Loan tab -->
+    <div id="loan-tab" class="tab-content active">
         <div class="section">
             <div class="section-title">
-                <span class="icon">🧮</span>
-                Loan Calculator
+                <span class="icon">&#129518;</span>
+                Loan
             </div>
 
             <div class="form-group">
-                <label>Loan Amount ($):</label>
-                <input type="number" id="loanAmount" placeholder="250000" min="0" step="1000">
+                <label for="loanAmount">Loan amount:</label>
+                <input type="number" id="loanAmount" min="0" step="any">
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>Interest Rate (%):</label>
-                    <input type="number" id="interestRate" placeholder="4.5" min="0" max="50" step="0.01">
+                    <label for="loanRate">Interest rate (%):</label>
+                    <input type="number" id="loanRate" min="0" max="200" step="any">
                 </div>
                 <div class="form-group">
-                    <label>Loan Term (Years):</label>
-                    <input type="number" id="loanTerm" placeholder="30" min="1" max="50">
+                    <label for="loanYears">Term (years):</label>
+                    <input type="number" id="loanYears" min="0" max="60" step="any">
                 </div>
             </div>
 
-            <button class="btn" onclick="calculatePayment()">Calculate Payment</button>
+            <div class="form-group">
+                <label for="loanFrequency">Payment frequency:</label>
+                <select id="loanFrequency"></select>
+            </div>
 
-            <div id="paymentResult"></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="loanExtra">Extra per payment:</label>
+                    <input type="number" id="loanExtra" min="0" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="loanFees">Up-front fees:</label>
+                    <input type="number" id="loanFees" min="0" step="any">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="loanStartDate">First payment date:</label>
+                <input type="date" id="loanStartDate">
+            </div>
+
+            <button class="btn" onclick="calculateLoan()">Calculate loan</button>
+            <button class="btn btn-secondary" onclick="writeLoanSchedule()">Write schedule to sheet</button>
+
+            <div id="loanResult"></div>
         </div>
 
         <div class="section">
             <div class="section-title">
-                <span class="icon">💡</span>
-                Extra Payment Impact
+                <span class="icon">&#128161;</span>
+                Extra payment impact
             </div>
-
-            <div class="form-group">
-                <label>Extra Monthly Payment ($):</label>
-                <input type="number" id="extraPayment" placeholder="100" min="0" step="50">
-            </div>
-
-            <button class="btn btn-secondary" onclick="calculateExtraImpact()">Calculate Impact</button>
-
+            <div class="hint">Uses the loan amount, rate, term and extra payment above.</div>
+            <button class="btn btn-secondary" onclick="calculateLoanImpact()">Calculate impact</button>
             <div id="impactResult"></div>
         </div>
     </div>
 
-    <!-- Schedule Tab -->
-    <div id="schedule-tab" class="tab-content">
+    <!-- Mortgage tab -->
+    <div id="mortgage-tab" class="tab-content">
         <div class="section">
             <div class="section-title">
-                <span class="icon">📊</span>
-                Amortization Schedule
+                <span class="icon">&#127968;</span>
+                Mortgage
             </div>
 
             <div class="form-group">
-                <label>Loan Amount ($):</label>
-                <input type="number" id="schedLoanAmount" placeholder="250000" min="0" step="1000">
+                <label for="mortgagePrice">Property price:</label>
+                <input type="number" id="mortgagePrice" min="0" step="any" oninput="deriveFromPrice()">
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>Interest Rate (%):</label>
-                    <input type="number" id="schedInterestRate" placeholder="4.5" min="0" max="50" step="0.01">
+                    <label for="mortgageEquityPercent" id="mortgageEquityPercentLabel">Contribution (%):</label>
+                    <input type="number" id="mortgageEquityPercent" min="0" max="99.99" step="any" oninput="deriveFromPercent()">
                 </div>
                 <div class="form-group">
-                    <label>Loan Term (Years):</label>
-                    <input type="number" id="schedLoanTerm" placeholder="30" min="1" max="50">
+                    <label for="mortgageEquityAmount" id="mortgageEquityAmountLabel">Contribution (amount):</label>
+                    <input type="number" id="mortgageEquityAmount" min="0" step="any" oninput="deriveFromAmount()">
                 </div>
             </div>
 
             <div class="form-row">
                 <div class="form-group">
-                    <label>Start Date:</label>
-                    <input type="date" id="startDate">
+                    <label for="mortgageRate">Interest rate (%):</label>
+                    <input type="number" id="mortgageRate" min="0" max="200" step="any">
                 </div>
                 <div class="form-group">
-                    <label>Extra Payment ($):</label>
-                    <input type="number" id="schedExtraPayment" placeholder="0" min="0" step="50">
+                    <label for="mortgageYears">Term (years):</label>
+                    <input type="number" id="mortgageYears" min="0" max="60" step="any">
                 </div>
             </div>
 
-            <button class="btn" onclick="generateSchedule()">Generate Schedule</button>
+            <div class="form-group">
+                <label for="mortgageFrequency">Payment frequency:</label>
+                <select id="mortgageFrequency"></select>
+            </div>
 
-            <div id="scheduleResult"></div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="mortgageExtra">Extra per payment:</label>
+                    <input type="number" id="mortgageExtra" min="0" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="mortgageFees">Up-front fees:</label>
+                    <input type="number" id="mortgageFees" min="0" step="any">
+                </div>
+            </div>
+
+            <div class="subheading">Annual running costs</div>
+
+            <div class="form-group">
+                <label for="mortgageInsurance">Insurance (per year):</label>
+                <input type="number" id="mortgageInsurance" min="0" step="any">
+            </div>
+            <div class="form-group">
+                <label for="mortgageTax">Property tax (per year):</label>
+                <input type="number" id="mortgageTax" min="0" step="any">
+            </div>
+            <div class="form-group">
+                <label for="mortgageService">Service charge (per year):</label>
+                <input type="number" id="mortgageService" min="0" step="any">
+            </div>
+
+            <div class="form-group">
+                <label for="mortgageStartDate">First payment date:</label>
+                <input type="date" id="mortgageStartDate">
+            </div>
+
+            <button class="btn" onclick="calculateMortgageNow()">Calculate mortgage</button>
+            <button class="btn btn-secondary" onclick="writeMortgageSchedule()">Write schedule to sheet</button>
+
+            <div id="mortgageResult"></div>
         </div>
     </div>
 
-    <!-- Comparison Tab -->
-    <div id="comparison-tab" class="tab-content">
+    <!-- Affordability tab -->
+    <div id="afford-tab" class="tab-content">
         <div class="section">
             <div class="section-title">
-                <span class="icon">⚖️</span>
-                Loan Comparison
+                <span class="icon">&#128176;</span>
+                Affordability
             </div>
 
-            <div id="scenariosContainer">
-                <!-- Scenarios will be added dynamically -->
+            <div class="form-group">
+                <label for="affordIncome">Monthly income:</label>
+                <input type="number" id="affordIncome" min="0" step="any">
+            </div>
+            <div class="form-group">
+                <label for="affordDebts">Existing monthly debt payments:</label>
+                <input type="number" id="affordDebts" min="0" step="any">
             </div>
 
-            <button class="btn btn-secondary btn-small" onclick="addScenario()">Add Scenario</button>
-            <button class="btn" onclick="compareScenarios()">Compare Loans</button>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="affordRate">Interest rate (%):</label>
+                    <input type="number" id="affordRate" min="0" max="200" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="affordYears">Term (years):</label>
+                    <input type="number" id="affordYears" min="0" max="60" step="any">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="affordEquityPercent" id="affordEquityLabel">Contribution (%):</label>
+                    <input type="number" id="affordEquityPercent" min="0" max="99.99" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="affordDti">Debt-to-income limit (%):</label>
+                    <input type="number" id="affordDti" min="1" max="90" step="any">
+                </div>
+            </div>
+
+            <button class="btn" onclick="calculateAffordabilityNow()">Calculate affordability</button>
+
+            <div id="affordResult"></div>
+        </div>
+    </div>
+
+    <!-- Refinance tab -->
+    <div id="refi-tab" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">&#128260;</span>
+                Refinance
+            </div>
+
+            <div class="form-group">
+                <label for="refiBalance">Outstanding balance:</label>
+                <input type="number" id="refiBalance" min="0" step="any">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="refiRate">Current rate (%):</label>
+                    <input type="number" id="refiRate" min="0" max="200" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="refiYears">Years remaining:</label>
+                    <input type="number" id="refiYears" min="0" max="60" step="any">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="refiNewRate">New rate (%):</label>
+                    <input type="number" id="refiNewRate" min="0" max="200" step="any">
+                </div>
+                <div class="form-group">
+                    <label for="refiNewYears">New term (years):</label>
+                    <input type="number" id="refiNewYears" min="0" max="60" step="any">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="refiCosts">Switching costs:</label>
+                <input type="number" id="refiCosts" min="0" step="any">
+            </div>
+
+            <button class="btn" onclick="calculateRefinanceNow()">Compare with current loan</button>
+
+            <div id="refiResult"></div>
+        </div>
+    </div>
+
+    <!-- Compare tab -->
+    <div id="compare-tab" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">&#9878;</span>
+                Compare scenarios
+            </div>
+
+            <div id="scenariosContainer"></div>
+
+            <button class="btn btn-secondary btn-small" onclick="addScenario()">Add scenario</button>
+            <button class="btn" onclick="compareScenarios()">Compare</button>
+            <button class="btn btn-secondary" onclick="writeComparisonSheet()">Write comparison to sheet</button>
 
             <div id="comparisonResult"></div>
         </div>
     </div>
 
-    <script>
-        let scenarioCount = 0;
+    <!-- Inputs sheet: always visible -->
+    <div class="section">
+        <div class="section-title">
+            <span class="icon">&#128203;</span>
+            Inputs sheet
+        </div>
+        <div class="hint">Keep loan values in the spreadsheet and pull them into the tab you are on.</div>
+        <button class="btn btn-secondary" onclick="createInputsSheet()">Create inputs sheet</button>
+        <button class="btn btn-secondary" onclick="readInputs()">Read inputs from sheet</button>
+        <div id="toolsStatus"></div>
+    </div>
 
-        // Initialize the sidebar
-        document.addEventListener('DOMContentLoaded', function() {
-            setDefaultDate();
-            addScenario();
-            addScenario();
+    <script>
+        var scenarioCount = 0;
+        var selectedCurrency = null;
+        var frequencies = [];
+        var profiles = [];
+        var equityLabel = 'Contribution';
+        var activeTab = 'loan';
+        var equityLastEdited = 'percent';
+        var lastMortgageInput = null;
+        var lastComparisonScenarios = null;
+
+        function escapeHtml(v) { return String(v == null ? '' : v).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+        /* ---------- small DOM helpers (textContent only: never innerHTML for server data) ---------- */
+
+        function el(id) { return document.getElementById(id); }
+
+        function clear(id) {
+            var node = el(id);
+            if (node) node.textContent = '';
+            return node;
+        }
+
+        function setLoading(id, message) {
+            var node = clear(id);
+            if (!node) return;
+            var d = document.createElement('div');
+            d.className = 'loading';
+            d.textContent = message;
+            node.appendChild(d);
+        }
+
+        function showError(id, error) {
+            var message = (error && error.message) ? error.message : String(error);
+            var node = clear(id);
+            if (!node) return;
+            var d = document.createElement('div');
+            d.className = 'error';
+            d.textContent = message;
+            node.appendChild(d);
+        }
+
+        function failInto(id) {
+            return function (error) { showError(id, error); };
+        }
+
+        function headlineInto(node, value, caption) {
+            var wrap = document.createElement('div');
+            wrap.className = 'payment-display';
+            var amount = document.createElement('div');
+            amount.className = 'payment-amount';
+            amount.textContent = value;
+            var cap = document.createElement('div');
+            cap.className = 'payment-caption';
+            cap.textContent = caption;
+            wrap.appendChild(amount);
+            wrap.appendChild(cap);
+            node.appendChild(wrap);
+        }
+
+        function gridInto(node, items) {
+            var grid = document.createElement('div');
+            grid.className = 'summary-grid';
+            items.forEach(function (pair) {
+                var cell = document.createElement('div');
+                cell.className = 'summary-item';
+                var label = document.createElement('div');
+                label.className = 'summary-label';
+                label.textContent = pair[0];
+                var value = document.createElement('div');
+                value.className = 'summary-value';
+                value.textContent = pair[1];
+                cell.appendChild(label);
+                cell.appendChild(value);
+                grid.appendChild(cell);
+            });
+            node.appendChild(grid);
+        }
+
+        function rowsInto(node, rows) {
+            rows.forEach(function (pair) {
+                var row = document.createElement('div');
+                row.className = 'kv';
+                var label = document.createElement('span');
+                label.className = 'kv-label';
+                label.textContent = pair[0];
+                var value = document.createElement('span');
+                value.className = 'kv-value';
+                value.textContent = pair[1];
+                row.appendChild(label);
+                row.appendChild(value);
+                node.appendChild(row);
+            });
+        }
+
+        function noteInto(node, text, kind) {
+            if (!text) return;
+            var d = document.createElement('div');
+            d.className = 'note' + (kind ? ' note-' + kind : '');
+            d.textContent = text;
+            node.appendChild(d);
+        }
+
+        function caveatInto(node, text) {
+            if (!text) return;
+            var d = document.createElement('div');
+            d.className = 'caveat';
+            d.textContent = text;
+            node.appendChild(d);
+        }
+
+        function successInto(id, text) {
+            var node = clear(id);
+            if (!node) return;
+            var d = document.createElement('div');
+            d.className = 'success';
+            d.textContent = text;
+            node.appendChild(d);
+        }
+
+        /* ---------- formatting: uses the currency the server returned ---------- */
+
+        function fmtMoney(value) {
+            var n = Number(value);
+            if (value === null || value === undefined || value === '' || !isFinite(n)) return '—';
+            var decimals = selectedCurrency ? selectedCurrency.decimals : 2;
+            var symbol = selectedCurrency ? selectedCurrency.symbol : '';
+            var parts = n.toFixed(decimals).split('.');
+            parts[0] = parts[0].replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            return symbol + parts.join('.');
+        }
+
+        function fmtPercent(value) {
+            var n = Number(value);
+            if (value === null || value === undefined || value === '' || !isFinite(n)) return '—';
+            return (Math.round(n * 100) / 100) + '%';
+        }
+
+        function fmtCount(value) {
+            var n = Number(value);
+            if (value === null || value === undefined || value === '' || !isFinite(n)) return '—';
+            return String(n);
+        }
+
+        function fmtDate(value) {
+            if (!value) return '—';
+            var d = new Date(value);
+            if (isNaN(d.getTime())) return '—';
+            return d.toISOString().slice(0, 10);
+        }
+
+        function num(id) {
+            var node = el(id);
+            if (!node) return NaN;
+            var v = parseFloat(node.value);
+            return isFinite(v) ? v : NaN;
+        }
+
+        function numOr0(id) {
+            var v = num(id);
+            return isFinite(v) ? v : 0;
+        }
+
+        function setValue(id, value) {
+            var node = el(id);
+            if (node && value !== undefined && value !== null) node.value = value;
+        }
+
+        function todayISO() {
+            var d = new Date();
+            return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+        }
+
+        /* ---------- start-up ---------- */
+
+        document.addEventListener('DOMContentLoaded', function () {
+            setValue('loanStartDate', todayISO());
+            setValue('mortgageStartDate', todayISO());
+            loadOptions();
         });
 
-        function setDefaultDate() {
-            const today = new Date();
-            document.getElementById('startDate').value = today.toISOString().split('T')[0];
-        }
-
-        // Tab management
-        function showTab(tabName) {
-            // Hide all tabs
-            const tabs = document.querySelectorAll('.tab-content');
-            tabs.forEach(tab => tab.classList.remove('active'));
-
-            const tabButtons = document.querySelectorAll('.tab');
-            tabButtons.forEach(btn => btn.classList.remove('active'));
-
-            // Show selected tab
-            document.getElementById(tabName + '-tab').classList.add('active');
-            event.target.classList.add('active');
-        }
-
-        // Calculate loan payment
-        function calculatePayment() {
-            const amount = parseFloat(document.getElementById('loanAmount').value);
-            const rate = parseFloat(document.getElementById('interestRate').value);
-            const years = parseFloat(document.getElementById('loanTerm').value);
-
-            if (!amount || !rate || !years) {
-                showError('Please enter all loan parameters');
-                return;
-            }
-
-            document.getElementById('paymentResult').innerHTML = '<div class="loading">Calculating...</div>';
-
+        function loadOptions() {
             google.script.run
-                .withSuccessHandler(function(payment) {
-                    displayPaymentResult(amount, rate, years, payment);
-                })
-                .withFailureHandler(showError)
-                .calculateLoanPayment(amount, rate, years);
+                .withSuccessHandler(applyOptions)
+                .withFailureHandler(failInto('settingsStatus'))
+                .getLoanWiseOptions();
         }
 
-        function displayPaymentResult(amount, rate, years, payment) {
-            const totalPayments = years * 12;
-            const totalAmount = payment * totalPayments;
-            const totalInterest = totalAmount - amount;
+        function applyOptions(options) {
+            if (!options) return;
+            selectedCurrency = options.selectedCurrency || null;
+            frequencies = options.frequencies || [];
+            profiles = options.profiles || [];
+            equityLabel = options.equityLabel || equityLabel;
 
-            document.getElementById('paymentResult').innerHTML = `
-                <div class="payment-display">
-                    <div class="payment-amount">$${payment.toLocaleString()}</div>
-                    <div>Monthly Payment</div>
-                </div>
-                <div class="summary-grid">
-                    <div class="summary-item">
-                        <div class="summary-label">Total Interest</div>
-                        <div class="summary-value">$${totalInterest.toLocaleString()}</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Total Amount</div>
-                        <div class="summary-value">$${totalAmount.toLocaleString()}</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Total Payments</div>
-                        <div class="summary-value">${totalPayments}</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Payoff Date</div>
-                        <div class="summary-value">${years} years</div>
-                    </div>
-                </div>
-            `;
-        }
+            fillCurrencySelect(options.currencies || [], selectedCurrency ? selectedCurrency.code : '');
+            fillSelect(el('profileSelect'), profiles, 'id', 'country', options.selectedProfile);
+            fillSelect(el('loanFrequency'), frequencies, 'id', 'label', 'monthly');
+            fillSelect(el('mortgageFrequency'), frequencies, 'id', 'label', 'monthly');
 
-        // Calculate extra payment impact
-        function calculateExtraImpact() {
-            const amount = parseFloat(document.getElementById('loanAmount').value);
-            const rate = parseFloat(document.getElementById('interestRate').value);
-            const years = parseFloat(document.getElementById('loanTerm').value);
-            const extra = parseFloat(document.getElementById('extraPayment').value) || 0;
+            applyProfileDefaults(findProfile(options.selectedProfile));
+            updateEquityLabels();
 
-            if (!amount || !rate || !years) {
-                showError('Please enter loan parameters first');
-                return;
+            if (!scenarioCount) {
+                addScenario();
+                addScenario();
+            } else {
+                refreshScenarioFrequencies();
             }
+        }
 
-            document.getElementById('impactResult').innerHTML = '<div class="loading">Calculating impact...</div>';
+        function findProfile(id) {
+            for (var i = 0; i < profiles.length; i++) {
+                if (profiles[i].id === id) return profiles[i];
+            }
+            return null;
+        }
 
+        function applyProfileDefaults(profile) {
+            var noteNode = clear('profileNote');
+            if (!profile) return;
+            if (noteNode && profile.note) noteNode.textContent = profile.note;
+            if (profile.dtiLimit !== null && profile.dtiLimit !== undefined) setValue('affordDti', profile.dtiLimit);
+        }
+
+        function fillSelect(select, items, valueKey, labelKey, selectedValue) {
+            if (!select) return;
+            select.textContent = '';
+            items.forEach(function (item) {
+                var opt = document.createElement('option');
+                opt.value = item[valueKey];
+                opt.textContent = item[labelKey];
+                if (String(item[valueKey]) === String(selectedValue)) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function fillCurrencySelect(currencies, selectedCode) {
+            var select = el('currencySelect');
+            if (!select) return;
+            select.textContent = '';
+
+            var groups = [];
+            currencies.forEach(function (c) {
+                var type = c.type || 'other';
+                if (groups.indexOf(type) === -1) groups.push(type);
+            });
+
+            groups.forEach(function (type) {
+                var group = document.createElement('optgroup');
+                group.label = type === 'fiat' ? 'Fiat' : (type === 'crypto' ? 'Crypto' : 'Other');
+                currencies.filter(function (c) { return (c.type || 'other') === type; }).forEach(function (c) {
+                    var opt = document.createElement('option');
+                    opt.value = c.code;
+                    opt.textContent = c.code + ' — ' + c.name;
+                    if (c.code === selectedCode) opt.selected = true;
+                    group.appendChild(opt);
+                });
+                select.appendChild(group);
+            });
+        }
+
+        function updateEquityLabels() {
+            var pct = el('mortgageEquityPercentLabel');
+            var amt = el('mortgageEquityAmountLabel');
+            var aff = el('affordEquityLabel');
+            if (pct) pct.textContent = equityLabel + ' (%):';
+            if (amt) amt.textContent = equityLabel + ' (amount):';
+            if (aff) aff.textContent = equityLabel + ' (%):';
+        }
+
+        /* ---------- settings ---------- */
+
+        function onCurrencyChange() {
+            var select = el('currencySelect');
+            if (!select || !select.value) return;
+            setLoading('settingsStatus', 'Saving currency…');
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        displayImpactResult(result.impact);
-                    } else {
-                        showError(result.error);
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('settingsStatus', (result && result.error) || 'Could not set the currency.');
+                        return;
                     }
+                    selectedCurrency = result.currency;
+                    clearAllResults();
+                    successInto('settingsStatus', 'Amounts now shown in ' + result.currency.code + '. Recalculate to refresh figures.');
                 })
-                .withFailureHandler(showError)
-                .calculateExtraPaymentImpact(amount, rate, years, extra);
+                .withFailureHandler(failInto('settingsStatus'))
+                .setSelectedCurrency(select.value);
         }
 
-        function displayImpactResult(impact) {
-            document.getElementById('impactResult').innerHTML = `
-                <div class="impact-display">
-                    <div class="impact-title">Extra Payment Impact</div>
-                    <div class="impact-item">
-                        <span>Interest Saved:</span>
-                        <span><strong>$${impact.interestSaved.toLocaleString()}</strong></span>
-                    </div>
-                    <div class="impact-item">
-                        <span>Time Saved:</span>
-                        <span><strong>${impact.yearsSaved} years</strong></span>
-                    </div>
-                    <div class="impact-item">
-                        <span>New Payoff Time:</span>
-                        <span><strong>${impact.newPayoffTime} payments</strong></span>
-                    </div>
-                    <div class="impact-item">
-                        <span>New Total Interest:</span>
-                        <span><strong>$${impact.newTotalInterest.toLocaleString()}</strong></span>
-                    </div>
-                </div>
-            `;
+        function onProfileChange() {
+            var select = el('profileSelect');
+            if (!select || !select.value) return;
+            setLoading('settingsStatus', 'Saving lending profile…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('settingsStatus', (result && result.error) || 'Could not set the lending profile.');
+                        return;
+                    }
+                    equityLabel = result.profile.equityLabel || equityLabel;
+                    selectedCurrency = result.currency || selectedCurrency;
+                    if (selectedCurrency) {
+                        var currencySelect = el('currencySelect');
+                        if (currencySelect) currencySelect.value = selectedCurrency.code;
+                    }
+                    updateEquityLabels();
+                    applyProfileDefaults(findProfile(result.profile.id) || result.profile);
+                    clearAllResults();
+                    successInto('settingsStatus', 'Lending profile set to ' + result.profile.country + '.');
+                })
+                .withFailureHandler(failInto('settingsStatus'))
+                .setLendingProfileChoice(select.value);
         }
 
-        // Generate amortization schedule
-        function generateSchedule() {
-            const loanData = {
-                principal: parseFloat(document.getElementById('schedLoanAmount').value),
-                annualRate: parseFloat(document.getElementById('schedInterestRate').value),
-                years: parseFloat(document.getElementById('schedLoanTerm').value),
-                startDate: document.getElementById('startDate').value,
-                extraPayment: parseFloat(document.getElementById('schedExtraPayment').value) || 0
+        function clearAllResults() {
+            ['loanResult', 'impactResult', 'mortgageResult', 'affordResult', 'refiResult', 'comparisonResult'].forEach(clear);
+        }
+
+        /* ---------- tabs ---------- */
+
+        function showTab(tabName, button) {
+            activeTab = tabName;
+            var panels = document.querySelectorAll('.tab-content');
+            for (var i = 0; i < panels.length; i++) panels[i].classList.remove('active');
+            var buttons = document.querySelectorAll('.tab');
+            for (var j = 0; j < buttons.length; j++) buttons[j].classList.remove('active');
+
+            var panel = el(tabName + '-tab');
+            if (panel) panel.classList.add('active');
+            if (button && button.classList) button.classList.add('active');
+        }
+
+        /* ---------- Loan tab ---------- */
+
+        function loanPayload() {
+            return {
+                principal: num('loanAmount'),
+                annualRate: num('loanRate'),
+                years: num('loanYears'),
+                startDate: el('loanStartDate').value || todayISO(),
+                extraPayment: numOr0('loanExtra'),
+                frequency: el('loanFrequency').value || 'monthly',
+                upfrontFees: numOr0('loanFees')
+            };
+        }
+
+        function loanInputsValid(targetId) {
+            var data = loanPayload();
+            if (!(data.principal > 0)) { showError(targetId, 'Enter a loan amount greater than zero.'); return null; }
+            if (!isFinite(data.annualRate) || data.annualRate < 0) { showError(targetId, 'Enter an interest rate of zero or more.'); return null; }
+            if (!(data.years > 0)) { showError(targetId, 'Enter a term in years greater than zero.'); return null; }
+            return data;
+        }
+
+        function calculateLoan() {
+            var data = loanInputsValid('loanResult');
+            if (!data) return;
+            setLoading('loanResult', 'Calculating…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('loanResult', (result && result.error) || 'The calculation did not return a result.');
+                        return;
+                    }
+                    renderLoanSummary('loanResult', result.summary, null);
+                })
+                .withFailureHandler(failInto('loanResult'))
+                .generateAmortizationSchedule(data);
+        }
+
+        function writeLoanSchedule() {
+            var data = loanInputsValid('loanResult');
+            if (!data) return;
+            setLoading('loanResult', 'Writing schedule to a new sheet…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('loanResult', (result && result.error) || 'The schedule could not be written.');
+                        return;
+                    }
+                    renderLoanSummary('loanResult', result.summary, result.message);
+                })
+                .withFailureHandler(failInto('loanResult'))
+                .createAmortizationSheet(data);
+        }
+
+        function renderLoanSummary(targetId, summary, message) {
+            var node = clear(targetId);
+            if (!node || !summary) return;
+
+            if (message) {
+                var msg = document.createElement('div');
+                msg.className = 'success';
+                msg.textContent = message;
+                node.appendChild(msg);
+            }
+
+            headlineInto(node, fmtMoney(summary.monthlyPayment), 'Payment per period (' + summary.frequency + ')');
+
+            gridInto(node, [
+                ['Total interest', fmtMoney(summary.totalInterest)],
+                ['Total paid', fmtMoney(summary.totalAmount)],
+                ['Total cost of borrowing', fmtMoney(summary.totalCostOfBorrowing)],
+                ['APR (with fees)', fmtPercent(summary.apr)],
+                ['Payments', fmtCount(summary.totalPayments)],
+                ['Payoff date', fmtDate(summary.payoffDate)]
+            ]);
+
+            if (Number(summary.recurringPerPeriod) > 0) {
+                rowsInto(node, [
+                    ['Payment incl. running costs', fmtMoney(summary.paymentWithCosts)],
+                    ['Running costs per year', fmtMoney(summary.recurringAnnual)]
+                ]);
+            }
+            if (Number(summary.upfrontFees) > 0) {
+                rowsInto(node, [['Up-front fees', fmtMoney(summary.upfrontFees)]]);
+            }
+        }
+
+        function calculateLoanImpact() {
+            var data = loanInputsValid('impactResult');
+            if (!data) return;
+            var extra = numOr0('loanExtra');
+            if (!(extra > 0)) { showError('impactResult', 'Enter an extra payment greater than zero.'); return; }
+
+            setLoading('impactResult', 'Calculating impact…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('impactResult', (result && result.error) || 'The impact could not be calculated.');
+                        return;
+                    }
+                    var node = clear('impactResult');
+                    var impact = result.impact;
+                    rowsInto(node, [
+                        ['Interest saved', fmtMoney(impact.interestSaved)],
+                        ['Payments saved', fmtCount(impact.monthsSaved)],
+                        ['Years saved', fmtCount(impact.yearsSaved)],
+                        ['New total interest', fmtMoney(impact.newTotalInterest)],
+                        ['New payment count', fmtCount(impact.newPayoffTime)]
+                    ]);
+                    caveatInto(node, 'Impact is calculated on monthly payments from today.');
+                })
+                .withFailureHandler(failInto('impactResult'))
+                .calculateExtraPaymentImpact(data.principal, data.annualRate, data.years, extra);
+        }
+
+        /* ---------- Mortgage tab: percent and amount derive each other ---------- */
+
+        function deriveFromPercent() {
+            equityLastEdited = 'percent';
+            var price = num('mortgagePrice');
+            var percent = num('mortgageEquityPercent');
+            if (!(price > 0) || !isFinite(percent)) return;
+            var decimals = selectedCurrency ? selectedCurrency.decimals : 2;
+            setValue('mortgageEquityAmount', (price * (percent / 100)).toFixed(decimals));
+        }
+
+        function deriveFromAmount() {
+            equityLastEdited = 'amount';
+            var price = num('mortgagePrice');
+            var amount = num('mortgageEquityAmount');
+            if (!(price > 0) || !isFinite(amount)) return;
+            setValue('mortgageEquityPercent', (Math.round((amount / price) * 10000) / 100));
+        }
+
+        function deriveFromPrice() {
+            if (equityLastEdited === 'amount') deriveFromAmount();
+            else deriveFromPercent();
+        }
+
+        function mortgagePayload() {
+            var payload = {
+                propertyPrice: num('mortgagePrice'),
+                annualRate: num('mortgageRate'),
+                years: num('mortgageYears'),
+                frequency: el('mortgageFrequency').value || 'monthly',
+                profileId: el('profileSelect').value || '',
+                extraPayment: numOr0('mortgageExtra'),
+                upfrontFees: numOr0('mortgageFees'),
+                recurringCosts: {
+                    annualInsurance: numOr0('mortgageInsurance'),
+                    annualPropertyTax: numOr0('mortgageTax'),
+                    annualServiceCharge: numOr0('mortgageService')
+                },
+                startDate: el('mortgageStartDate').value || todayISO()
+            };
+            if (equityLastEdited === 'amount') {
+                payload.equityAmount = num('mortgageEquityAmount');
+                payload.equityPercent = '';
+            } else {
+                payload.equityPercent = num('mortgageEquityPercent');
+                payload.equityAmount = '';
+            }
+            return payload;
+        }
+
+        function mortgageInputsValid() {
+            var data = mortgagePayload();
+            if (!(data.propertyPrice > 0)) { showError('mortgageResult', 'Enter a property price greater than zero.'); return null; }
+            if (!isFinite(data.annualRate) || data.annualRate < 0) { showError('mortgageResult', 'Enter an interest rate of zero or more.'); return null; }
+            if (!(data.years > 0)) { showError('mortgageResult', 'Enter a term in years greater than zero.'); return null; }
+            if (equityLastEdited === 'amount' && !isFinite(data.equityAmount)) {
+                showError('mortgageResult', 'Enter the ' + equityLabel.toLowerCase() + ' as an amount.'); return null;
+            }
+            if (equityLastEdited !== 'amount' && !isFinite(data.equityPercent)) {
+                showError('mortgageResult', 'Enter the ' + equityLabel.toLowerCase() + ' as a percentage.'); return null;
+            }
+            return data;
+        }
+
+        function calculateMortgageNow() {
+            var data = mortgageInputsValid();
+            if (!data) return;
+            setLoading('mortgageResult', 'Calculating…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('mortgageResult', (result && result.error) || 'The mortgage could not be calculated.');
+                        return;
+                    }
+                    lastMortgageInput = data;
+                    renderMortgage(result);
+                })
+                .withFailureHandler(failInto('mortgageResult'))
+                .calculateMortgage(data);
+        }
+
+        function renderMortgage(result) {
+            var node = clear('mortgageResult');
+            var equity = result.equity;
+            var summary = result.summary;
+
+            headlineInto(node, fmtMoney(summary.monthlyPayment), 'Payment per period (' + summary.frequency + ')');
+
+            gridInto(node, [
+                ['Financed principal', fmtMoney(equity.principal)],
+                ['Loan to value', fmtPercent(equity.loanToValue)],
+                [equityLabel, fmtMoney(equity.equityAmount)],
+                [equityLabel + ' share', fmtPercent(equity.equityPercent)],
+                ['Payment incl. costs', fmtMoney(summary.paymentWithCosts)],
+                ['APR (with fees)', fmtPercent(summary.apr)],
+                ['Total interest', fmtMoney(summary.totalInterest)],
+                ['Total cost', fmtMoney(summary.totalCostOfBorrowing)]
+            ]);
+
+            rowsInto(node, [
+                ['Running costs per year', fmtMoney(summary.recurringAnnual)],
+                ['Running costs per period', fmtMoney(summary.recurringPerPeriod)],
+                ['Up-front fees', fmtMoney(summary.upfrontFees)],
+                ['Payments', fmtCount(summary.totalPayments)],
+                ['Payoff date', fmtDate(summary.payoffDate)]
+            ]);
+
+            var requirement = result.requirement || {};
+            if (requirement.applicable) {
+                noteInto(node, requirement.message, requirement.meetsRequirement ? 'ok' : 'warn');
+            }
+
+            var caveat = requirement.note;
+            if (!caveat) {
+                var profile = findProfile(el('profileSelect').value);
+                if (profile) caveat = profile.note;
+            }
+            caveatInto(node, caveat);
+            caveatInto(node, 'Market guidance only — individual lenders set their own terms.');
+        }
+
+        function writeMortgageSchedule() {
+            if (!lastMortgageInput) {
+                showError('mortgageResult', 'Calculate the mortgage first, then write its schedule.');
+                return;
+            }
+            setLoading('mortgageResult', 'Writing schedule to a new sheet…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('mortgageResult', (result && result.error) || 'The schedule could not be written.');
+                        return;
+                    }
+                    renderLoanSummary('mortgageResult', result.summary, result.message);
+                })
+                .withFailureHandler(failInto('mortgageResult'))
+                .createAmortizationSheet(mortgageScheduleData());
+        }
+
+        function mortgageScheduleData() {
+            var price = num('mortgagePrice');
+            var amount = num('mortgageEquityAmount');
+            var percent = num('mortgageEquityPercent');
+            var contribution = isFinite(amount) ? amount : (price * (percent / 100));
+            return {
+                principal: price - contribution,
+                annualRate: num('mortgageRate'),
+                years: num('mortgageYears'),
+                startDate: el('mortgageStartDate').value || todayISO(),
+                extraPayment: numOr0('mortgageExtra'),
+                frequency: el('mortgageFrequency').value || 'monthly',
+                upfrontFees: numOr0('mortgageFees'),
+                recurringCosts: {
+                    annualInsurance: numOr0('mortgageInsurance'),
+                    annualPropertyTax: numOr0('mortgageTax'),
+                    annualServiceCharge: numOr0('mortgageService')
+                }
+            };
+        }
+
+        /* ---------- Affordability tab ---------- */
+
+        function calculateAffordabilityNow() {
+            var income = num('affordIncome');
+            var years = num('affordYears');
+            var rate = num('affordRate');
+            if (!(income > 0)) { showError('affordResult', 'Enter a monthly income greater than zero.'); return; }
+            if (!isFinite(rate) || rate < 0) { showError('affordResult', 'Enter an interest rate of zero or more.'); return; }
+            if (!(years > 0)) { showError('affordResult', 'Enter a term in years greater than zero.'); return; }
+
+            var payload = {
+                monthlyIncome: income,
+                monthlyDebts: numOr0('affordDebts'),
+                annualRate: rate,
+                years: years,
+                equityPercent: num('affordEquityPercent'),
+                dtiLimit: num('affordDti'),
+                profileId: el('profileSelect').value || ''
             };
 
-            if (!loanData.principal || !loanData.annualRate || !loanData.years || !loanData.startDate) {
-                showError('Please enter all required fields');
+            setLoading('affordResult', 'Calculating…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('affordResult', (result && result.error) || 'Affordability could not be calculated.');
+                        return;
+                    }
+                    var node = clear('affordResult');
+                    if (!result.affordable) {
+                        noteInto(node, result.message, 'warn');
+                        return;
+                    }
+                    headlineInto(node, fmtMoney(result.maxPropertyPrice), 'Highest property price');
+                    gridInto(node, [
+                        ['Max payment / month', fmtMoney(result.maxPayment)],
+                        ['Max loan', fmtMoney(result.maxLoan)],
+                        [result.equityLabel || equityLabel, fmtMoney(result.requiredEquity)],
+                        ['Debt-to-income limit', fmtPercent(result.dtiLimit)]
+                    ]);
+                    noteInto(node, result.message);
+                })
+                .withFailureHandler(failInto('affordResult'))
+                .calculateAffordability(payload);
+        }
+
+        /* ---------- Refinance tab ---------- */
+
+        function calculateRefinanceNow() {
+            var balance = num('refiBalance');
+            if (!(balance > 0)) { showError('refiResult', 'Enter the outstanding balance.'); return; }
+            if (!(num('refiYears') > 0) || !(num('refiNewYears') > 0)) {
+                showError('refiResult', 'Enter both loan terms in years.');
                 return;
             }
 
-            document.getElementById('scheduleResult').innerHTML = '<div class="loading">Generating schedule...</div>';
+            var payload = {
+                currentBalance: balance,
+                currentRate: numOr0('refiRate'),
+                remainingYears: num('refiYears'),
+                newRate: numOr0('refiNewRate'),
+                newYears: num('refiNewYears'),
+                switchingCosts: numOr0('refiCosts')
+            };
 
+            setLoading('refiResult', 'Comparing…');
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        displayScheduleResult(result);
-                    } else {
-                        showError(result.error);
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('refiResult', (result && result.error) || 'The refinance could not be compared.');
+                        return;
                     }
+                    var node = clear('refiResult');
+                    gridInto(node, [
+                        ['Current payment', fmtMoney(result.currentPayment)],
+                        ['New payment', fmtMoney(result.newPayment)],
+                        ['Monthly saving', fmtMoney(result.monthlySaving)],
+                        ['Break-even', result.breakEvenMonths === null || result.breakEvenMonths === undefined
+                            ? '—' : fmtCount(result.breakEvenMonths) + ' month(s)'],
+                        ['Cost of keeping', fmtMoney(result.currentTotalCost)],
+                        ['Cost of switching', fmtMoney(result.newTotalCost)],
+                        ['Lifetime saving', fmtMoney(result.lifetimeSaving)],
+                        ['Switching costs', fmtMoney(result.switchingCosts)]
+                    ]);
+                    noteInto(node, result.message, result.worthwhile ? 'ok' : 'warn');
+                    if (!result.worthwhile) {
+                        noteInto(node, 'On these figures refinancing is not worthwhile: the new loan costs more over its life than keeping the current one.', 'warn');
+                    }
+                    caveatInto(node, 'Refinance figures are compared on a monthly schedule.');
                 })
-                .withFailureHandler(showError)
-                .createAmortizationSheet(loanData);
+                .withFailureHandler(failInto('refiResult'))
+                .calculateRefinance(payload);
         }
 
-        function displayScheduleResult(result) {
-            document.getElementById('scheduleResult').innerHTML = `
-                <div class="success">${result.message}</div>
-                <div class="summary-grid">
-                    <div class="summary-item">
-                        <div class="summary-label">Monthly Payment</div>
-                        <div class="summary-value">$${result.summary.monthlyPayment.toLocaleString()}</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Total Payments</div>
-                        <div class="summary-value">${result.summary.totalPayments}</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Total Interest</div>
-                        <div class="summary-value">$${result.summary.totalInterest.toLocaleString()}</div>
-                    </div>
-                    <div class="summary-item">
-                        <div class="summary-label">Total Amount</div>
-                        <div class="summary-value">$${result.summary.totalAmount.toLocaleString()}</div>
-                    </div>
-                </div>
-            `;
+        /* ---------- Compare tab ---------- */
+
+        function frequencyOptionsHtml() {
+            var html = '';
+            frequencies.forEach(function (f) {
+                html += '<option value="' + escapeHtml(f.id) + '">' + escapeHtml(f.label) + '</option>';
+            });
+            return html;
         }
 
-        // Loan comparison
         function addScenario() {
             scenarioCount++;
-            const container = document.getElementById('scenariosContainer');
+            var n = scenarioCount;
+            var container = el('scenariosContainer');
+            if (!container) return;
 
-            const scenarioDiv = document.createElement('div');
-            scenarioDiv.className = 'scenario-input';
-            scenarioDiv.id = `scenario${scenarioCount}`;
-            scenarioDiv.innerHTML = `
-                <div class="scenario-title">
-                    Loan Scenario ${scenarioCount}
-                    <button class="btn btn-small" onclick="removeScenario(${scenarioCount})" style="float: right; background: #dc3545;">Remove</button>
-                </div>
-                <div class="form-row">
-                    <div class="form-group">
-                        <label>Amount ($):</label>
-                        <input type="number" placeholder="250000" min="0" step="1000">
-                    </div>
-                    <div class="form-group">
-                        <label>Rate (%):</label>
-                        <input type="number" placeholder="4.5" min="0" max="50" step="0.01">
-                    </div>
-                </div>
-                <div class="form-group">
-                    <label>Term (Years):</label>
-                    <input type="number" placeholder="30" min="1" max="50">
-                </div>
-            `;
+            var block = document.createElement('div');
+            block.className = 'scenario-input';
+            block.id = 'scenario' + n;
+            block.innerHTML =
+                '<div class="scenario-title">Scenario ' + escapeHtml(n) +
+                ' <button type="button" class="btn btn-small" onclick="removeScenario(' + escapeHtml(n) + ')" style="float: right; background: #dc3545;">Remove</button></div>' +
+                '<div class="form-row">' +
+                  '<div class="form-group"><label for="scenAmount' + escapeHtml(n) + '">Amount:</label>' +
+                  '<input type="number" id="scenAmount' + escapeHtml(n) + '" min="0" step="any"></div>' +
+                  '<div class="form-group"><label for="scenRate' + escapeHtml(n) + '">Rate (%):</label>' +
+                  '<input type="number" id="scenRate' + escapeHtml(n) + '" min="0" max="200" step="any"></div>' +
+                '</div>' +
+                '<div class="form-row">' +
+                  '<div class="form-group"><label for="scenYears' + escapeHtml(n) + '">Years:</label>' +
+                  '<input type="number" id="scenYears' + escapeHtml(n) + '" min="0" max="60" step="any"></div>' +
+                  '<div class="form-group"><label for="scenFees' + escapeHtml(n) + '">Up-front fees:</label>' +
+                  '<input type="number" id="scenFees' + escapeHtml(n) + '" min="0" step="any"></div>' +
+                '</div>' +
+                '<div class="form-group"><label for="scenFrequency' + escapeHtml(n) + '">Frequency:</label>' +
+                '<select id="scenFrequency' + escapeHtml(n) + '" data-role="scenario-frequency">' + frequencyOptionsHtml() + '</select></div>';
 
-            container.appendChild(scenarioDiv);
+            container.appendChild(block);
         }
 
         function removeScenario(id) {
-            const scenario = document.getElementById(`scenario${id}`);
-            if (scenario) {
-                scenario.remove();
+            var block = el('scenario' + id);
+            if (block) block.parentNode.removeChild(block);
+        }
+
+        function refreshScenarioFrequencies() {
+            var selects = document.querySelectorAll('select[data-role="scenario-frequency"]');
+            for (var i = 0; i < selects.length; i++) {
+                var current = selects[i].value;
+                fillSelect(selects[i], frequencies, 'id', 'label', current || 'monthly');
             }
+        }
+
+        function collectScenarios() {
+            var scenarios = [];
+            var blocks = document.querySelectorAll('.scenario-input');
+            for (var i = 0; i < blocks.length; i++) {
+                var id = blocks[i].id.replace('scenario', '');
+                var amount = num('scenAmount' + id);
+                var rate = num('scenRate' + id);
+                var years = num('scenYears' + id);
+                if (!(amount > 0) || !isFinite(rate) || !(years > 0)) continue;
+                var freq = el('scenFrequency' + id);
+                scenarios.push({
+                    principal: amount,
+                    annualRate: rate,
+                    years: years,
+                    frequency: freq && freq.value ? freq.value : 'monthly',
+                    upfrontFees: numOr0('scenFees' + id),
+                    extraPayment: 0,
+                    startDate: todayISO()
+                });
+            }
+            return scenarios;
         }
 
         function compareScenarios() {
-            const scenarios = [];
-            const scenarioElements = document.querySelectorAll('.scenario-input');
-
-            scenarioElements.forEach(element => {
-                const inputs = element.querySelectorAll('input');
-                if (inputs.length >= 3) {
-                    const amount = parseFloat(inputs[0].value);
-                    const rate = parseFloat(inputs[1].value);
-                    const years = parseFloat(inputs[2].value);
-
-                    if (amount && rate && years) {
-                        scenarios.push({
-                            principal: amount,
-                            annualRate: rate,
-                            years: years,
-                            startDate: new Date().toISOString().split('T')[0]
-                        });
-                    }
-                }
-            });
-
+            var scenarios = collectScenarios();
             if (scenarios.length < 2) {
-                showError('Please enter at least 2 complete scenarios');
+                showError('comparisonResult', 'Fill in at least two scenarios with an amount, a rate and a term.');
                 return;
             }
-
-            document.getElementById('comparisonResult').innerHTML = '<div class="loading">Comparing loans...</div>';
-
+            lastComparisonScenarios = scenarios;
+            setLoading('comparisonResult', 'Comparing…');
             google.script.run
-                .withSuccessHandler(function(result) {
-                    if (result.success) {
-                        displayComparisonResult(result);
-                    } else {
-                        showError(result.error);
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('comparisonResult', (result && result.error) || 'The scenarios could not be compared.');
+                        return;
                     }
+                    renderComparison(result.comparisons, null);
                 })
-                .withFailureHandler(showError)
+                .withFailureHandler(failInto('comparisonResult'))
+                .compareLoanScenarios(scenarios);
+        }
+
+        function writeComparisonSheet() {
+            var scenarios = lastComparisonScenarios || collectScenarios();
+            if (scenarios.length < 2) {
+                showError('comparisonResult', 'Fill in at least two scenarios with an amount, a rate and a term.');
+                return;
+            }
+            setLoading('comparisonResult', 'Writing comparison to a new sheet…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('comparisonResult', (result && result.error) || 'The comparison could not be written.');
+                        return;
+                    }
+                    renderComparison(result.comparisons, result.message);
+                })
+                .withFailureHandler(failInto('comparisonResult'))
                 .createComparisonSheet(scenarios);
         }
 
-        function displayComparisonResult(result) {
-            let tableHTML = `
-                <div class="success">${result.message}</div>
-                <table class="comparison-table">
-                    <tr>
-                        <th>Loan</th>
-                        <th>Payment</th>
-                        <th>Total Interest</th>
-                        <th>Savings</th>
-                    </tr>
-            `;
+        function renderComparison(comparisons, message) {
+            var node = clear('comparisonResult');
+            if (!node) return;
 
-            result.comparisons.forEach(comp => {
-                tableHTML += `
-                    <tr>
-                        <td>${comp.scenario}</td>
-                        <td>$${comp.monthlyPayment.toLocaleString()}</td>
-                        <td>$${comp.totalInterest.toLocaleString()}</td>
-                        <td>${comp.savings >= 0 ? '+' : ''}$${comp.savings.toLocaleString()}</td>
-                    </tr>
-                `;
+            if (message) {
+                var msg = document.createElement('div');
+                msg.className = 'success';
+                msg.textContent = message;
+                node.appendChild(msg);
+            }
+            if (!comparisons || !comparisons.length) {
+                noteInto(node, 'No scenarios were returned.', 'warn');
+                return;
+            }
+
+            comparisons.forEach(function (comp) {
+                var card = document.createElement('div');
+                card.className = 'scenario-result';
+                var title = document.createElement('h4');
+                title.textContent = comp.scenario;
+                card.appendChild(title);
+                rowsInto(card, [
+                    ['Amount', fmtMoney(comp.principal)],
+                    ['Rate', fmtPercent(comp.rate)],
+                    ['Term', fmtCount(comp.years) + ' years'],
+                    ['Payment', fmtMoney(comp.monthlyPayment)],
+                    ['Total interest', fmtMoney(comp.totalInterest)],
+                    ['Total paid', fmtMoney(comp.totalAmount)],
+                    ['Saving vs Loan 1', fmtMoney(comp.savings)]
+                ]);
+                node.appendChild(card);
             });
-
-            tableHTML += '</table>';
-            document.getElementById('comparisonResult').innerHTML = tableHTML;
         }
 
-        // Utility functions
-        function showSuccess(elementId, message) {
-            const element = document.getElementById(elementId);
-            const successDiv = document.createElement('div');
-            successDiv.className = 'success';
-            successDiv.textContent = message;
-            element.appendChild(successDiv);
-            setTimeout(() => successDiv.remove(), 3000);
+        /* ---------- Inputs sheet ---------- */
+
+        function createInputsSheet() {
+            setLoading('toolsStatus', 'Creating the inputs sheet…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('toolsStatus', (result && result.error) || 'The inputs sheet could not be created.');
+                        return;
+                    }
+                    successInto('toolsStatus', result.message);
+                })
+                .withFailureHandler(failInto('toolsStatus'))
+                .setupInputsSheet();
         }
 
-        function showError(error) {
-            const message = error.message || error.toString();
-            console.error('Error:', error);
-            alert('Error: ' + message);
+        function readInputs() {
+            setLoading('toolsStatus', 'Reading the inputs sheet…');
+            google.script.run
+                .withSuccessHandler(function (result) {
+                    if (!result || !result.success) {
+                        showError('toolsStatus', (result && result.error) || 'The inputs sheet could not be read.');
+                        return;
+                    }
+                    applyInputs(result.inputs);
+                })
+                .withFailureHandler(failInto('toolsStatus'))
+                .readInputsFromSheet();
+        }
+
+        function applyInputs(inputs) {
+            if (!inputs) {
+                showError('toolsStatus', 'The inputs sheet returned no values.');
+                return;
+            }
+            var costs = inputs.recurringCosts || {};
+            var date = fmtDate(inputs.startDate);
+            if (date === '—') date = todayISO();
+
+            if (activeTab === 'loan') {
+                var principal = Number(inputs.principal) > 0 ? inputs.principal : inputs.propertyPrice;
+                setValue('loanAmount', principal);
+                setValue('loanRate', inputs.annualRate);
+                setValue('loanYears', inputs.years);
+                setValue('loanExtra', inputs.extraPayment);
+                setValue('loanFees', inputs.upfrontFees);
+                setValue('loanStartDate', date);
+                setSelectValue('loanFrequency', inputs.frequency);
+            } else if (activeTab === 'mortgage') {
+                setValue('mortgagePrice', inputs.propertyPrice);
+                setValue('mortgageEquityPercent', inputs.equityPercent);
+                if (inputs.equityAmount !== '' && inputs.equityAmount !== null && inputs.equityAmount !== undefined) {
+                    setValue('mortgageEquityAmount', inputs.equityAmount);
+                    equityLastEdited = 'amount';
+                    deriveFromAmount();
+                } else {
+                    equityLastEdited = 'percent';
+                    deriveFromPercent();
+                }
+                setValue('mortgageRate', inputs.annualRate);
+                setValue('mortgageYears', inputs.years);
+                setValue('mortgageExtra', inputs.extraPayment);
+                setValue('mortgageFees', inputs.upfrontFees);
+                setValue('mortgageInsurance', costs.annualInsurance);
+                setValue('mortgageTax', costs.annualPropertyTax);
+                setValue('mortgageService', costs.annualServiceCharge);
+                setValue('mortgageStartDate', date);
+                setSelectValue('mortgageFrequency', inputs.frequency);
+            } else if (activeTab === 'afford') {
+                setValue('affordRate', inputs.annualRate);
+                setValue('affordYears', inputs.years);
+                setValue('affordEquityPercent', inputs.equityPercent);
+            } else if (activeTab === 'refi') {
+                setValue('refiBalance', Number(inputs.principal) > 0 ? inputs.principal : inputs.propertyPrice);
+                setValue('refiRate', inputs.annualRate);
+                setValue('refiYears', inputs.years);
+                setValue('refiCosts', inputs.upfrontFees);
+            } else if (activeTab === 'compare') {
+                if (!scenarioCount) addScenario();
+                var first = document.querySelectorAll('.scenario-input')[0];
+                if (first) {
+                    var id = first.id.replace('scenario', '');
+                    setValue('scenAmount' + id, Number(inputs.principal) > 0 ? inputs.principal : inputs.propertyPrice);
+                    setValue('scenRate' + id, inputs.annualRate);
+                    setValue('scenYears' + id, inputs.years);
+                    setValue('scenFees' + id, inputs.upfrontFees);
+                    setSelectValue('scenFrequency' + id, inputs.frequency);
+                }
+            }
+
+            successInto('toolsStatus', 'Inputs loaded into the ' + activeTab + ' tab.');
+        }
+
+        function setSelectValue(id, value) {
+            var select = el(id);
+            if (!select || !value) return;
+            for (var i = 0; i < select.options.length; i++) {
+                if (select.options[i].value === String(value)) {
+                    select.selectedIndex = i;
+                    return;
+                }
+            }
         }
     </script>
 </body>

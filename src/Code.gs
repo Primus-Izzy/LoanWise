@@ -15,11 +15,14 @@ function onInstall(e) {
  */
 function onOpen() {
   SpreadsheetApp.getUi()
-    .createAddonMenu('LoanWise')
+    .createAddonMenu()
     .addItem('Open LoanWise', 'openSidebar')
     .addSeparator()
     .addItem('Quick Loan Calculator', 'quickLoanCalculator')
     .addItem('Compare Loans', 'compareLoans')
+    .addSeparator()
+    .addItem('Create inputs sheet', 'setupInputsSheetFromMenu')
+    .addItem('Set currency', 'chooseCurrencyFromMenu')
     .addItem('Help', 'showHelp')
     .addToUi();
 }
@@ -85,27 +88,42 @@ function generateAmortizationSchedule(loanData) {
   try {
     const { principal, annualRate, years, startDate, extraPayment = 0 } = loanData;
 
-    const paymentsPerYear = 12;
+    // Frequency is chosen by the user: biweekly payments alone typically remove
+    // years from a term because there are 26 of them rather than 12.
+    const paymentsPerYear = paymentsPerYearFor(loanData.frequency || 'monthly');
     const monthlyRate = annualRate / 100 / paymentsPerYear;
-    const totalPayments = years * paymentsPerYear;
-    const monthlyPayment = calculateLoanPayment(principal, annualRate, years);
+    const totalPayments = Math.round(years * paymentsPerYear);
+    const monthlyPayment = calculateLoanPayment(principal, annualRate, years, paymentsPerYear);
+    const monthsPerPeriod = 12 / paymentsPerYear;
 
     const schedule = [];
-    let currentBalance = principal;
+    let currentBalance = Math.round(principal * 100) / 100;
     const start = new Date(startDate);
 
-    for (let period = 1; period <= totalPayments && currentBalance > 0.01; period++) {
+    for (let period = 1; period <= totalPayments && currentBalance > 0; period++) {
       const paymentDate = new Date(start);
-      paymentDate.setMonth(start.getMonth() + period - 1);
+      if (monthsPerPeriod >= 1) {
+        paymentDate.setMonth(start.getMonth() + Math.round(monthsPerPeriod * (period - 1)));
+      } else {
+        // Weekly and biweekly advance by days, not months.
+        paymentDate.setDate(start.getDate() + Math.round((365 / paymentsPerYear) * (period - 1)));
+      }
 
       const interestPayment = Math.round(currentBalance * monthlyRate * 100) / 100;
-      let principalPayment = Math.round((monthlyPayment - interestPayment) * 100) / 100;
+      const principalPayment = Math.round((monthlyPayment - interestPayment) * 100) / 100;
 
       // Handle extra payments
-      const totalPrincipalPayment = Math.min(principalPayment + extraPayment, currentBalance);
-      const actualPayment = interestPayment + totalPrincipalPayment;
+      let totalPrincipalPayment = Math.min(principalPayment + extraPayment, currentBalance);
+      let endingBalance = Math.round((currentBalance - totalPrincipalPayment) * 100) / 100;
 
-      const endingBalance = Math.max(0, currentBalance - totalPrincipalPayment);
+      // Absorb the rounding residual into the final payment so principal repaid
+      // totals the loan amount exactly (no lingering ±$0.01 balance).
+      if (period === totalPayments || endingBalance <= 0.01) {
+        totalPrincipalPayment = currentBalance;
+        endingBalance = 0;
+      }
+
+      const actualPayment = interestPayment + totalPrincipalPayment;
 
       schedule.push({
         period: period,
@@ -120,15 +138,31 @@ function generateAmortizationSchedule(loanData) {
       currentBalance = endingBalance;
     }
 
+    const upfrontFees = Number(loanData.upfrontFees) || 0;
+    const recurring = calculateRecurringCosts(loanData.recurringCosts, paymentsPerYear);
+    const totalInterest = Math.round(schedule.reduce((sum, p) => sum + p.interestPayment, 0) * 100) / 100;
+    const totalAmount = Math.round(schedule.reduce((sum, p) => sum + p.payment, 0) * 100) / 100;
+
     return {
       success: true,
       schedule: schedule,
       summary: {
         originalLoan: principal,
+        currency: getSelectedCurrency().code,
+        frequency: loanData.frequency || 'monthly',
+        paymentsPerYear: paymentsPerYear,
         monthlyPayment: monthlyPayment,
+        paymentWithCosts: Math.round((monthlyPayment + recurring.perPeriod) * 100) / 100,
+        recurringPerPeriod: recurring.perPeriod,
+        recurringAnnual: recurring.annualTotal,
+        upfrontFees: Math.round(upfrontFees * 100) / 100,
         totalPayments: schedule.length,
-        totalInterest: Math.round(schedule.reduce((sum, payment) => sum + payment.interestPayment, 0) * 100) / 100,
-        totalAmount: Math.round((schedule.reduce((sum, payment) => sum + payment.payment, 0)) * 100) / 100
+        totalInterest: totalInterest,
+        totalAmount: totalAmount,
+        // Everything the borrower parts with, not just principal and interest.
+        totalCostOfBorrowing: Math.round((totalAmount + upfrontFees + (recurring.perPeriod * schedule.length)) * 100) / 100,
+        apr: calculateAPR(principal, monthlyPayment, paymentsPerYear, schedule.length, upfrontFees),
+        payoffDate: schedule.length ? schedule[schedule.length - 1].paymentDate : null
       }
     };
 
@@ -138,6 +172,20 @@ function generateAmortizationSchedule(loanData) {
       error: error.toString()
     };
   }
+}
+
+/**
+ * Returns a sheet name that is not already in use, appending a counter when
+ * needed. Prevents same-day schedules from clobbering each other.
+ */
+function getUniqueSheetName(spreadsheet, baseName) {
+  let name = baseName;
+  let counter = 2;
+  while (spreadsheet.getSheetByName(name)) {
+    name = `${baseName} (${counter})`;
+    counter++;
+  }
+  return name;
 }
 
 /**
@@ -152,16 +200,10 @@ function createAmortizationSheet(loanData) {
 
     const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
     const timestamp = new Date().toISOString().slice(0, 10);
-    const sheetName = `Loan Schedule - ${timestamp}`;
+    const sheetName = getUniqueSheetName(spreadsheet, `Loan Schedule - ${timestamp}`);
 
-    // Create new sheet
-    let sheet;
-    try {
-      sheet = spreadsheet.getSheetByName(sheetName);
-      sheet.clear();
-    } catch (e) {
-      sheet = spreadsheet.insertSheet(sheetName);
-    }
+    // Always create a fresh sheet; never overwrite an earlier schedule
+    const sheet = spreadsheet.insertSheet(sheetName);
 
     // Add title and loan summary
     sheet.getRange('A1:G1').merge().setValue('LOAN AMORTIZATION SCHEDULE').setFontSize(16).setFontWeight('bold').setHorizontalAlignment('center');
@@ -294,15 +336,10 @@ function createComparisonSheet(scenarios) {
 
     const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
     const timestamp = new Date().toISOString().slice(0, 10);
-    const sheetName = `Loan Comparison - ${timestamp}`;
+    const sheetName = getUniqueSheetName(spreadsheet, `Loan Comparison - ${timestamp}`);
 
-    let sheet;
-    try {
-      sheet = spreadsheet.getSheetByName(sheetName);
-      sheet.clear();
-    } catch (e) {
-      sheet = spreadsheet.insertSheet(sheetName);
-    }
+    // Always create a fresh sheet; never overwrite an earlier comparison
+    const sheet = spreadsheet.insertSheet(sheetName);
 
     // Add title
     sheet.getRange('A1:H1').merge().setValue('LOAN COMPARISON ANALYSIS').setFontSize(16).setFontWeight('bold').setHorizontalAlignment('center');
@@ -442,6 +479,204 @@ function calculateExtraPaymentImpact(principal, annualRate, years, extraPayment)
 /**
  * Helper function to include HTML files
  */
+/**
+ * Everything the sidebar needs to build its form: currencies, the chosen one,
+ * payment frequencies and lending profiles.
+ */
+function getLoanWiseOptions() {
+  var profile = getLendingProfile(
+    PropertiesService.getDocumentProperties().getProperty(PROFILE_PROPERTY_KEY) || 'generic'
+  );
+  return {
+    currencies: getCurrencies(),
+    selectedCurrency: getSelectedCurrency(),
+    frequencies: getPaymentFrequencies(),
+    profiles: getLendingProfiles(),
+    selectedProfile: profile.id,
+    equityLabel: profile.equityLabel
+  };
+}
+
+var PROFILE_PROPERTY_KEY = 'LOANWISE_PROFILE';
+var INPUTS_SHEET = 'LoanWise Inputs';
+
+function setLendingProfileChoice(profileId) {
+  var profile = getLendingProfile(profileId);
+  PropertiesService.getDocumentProperties().setProperty(PROFILE_PROPERTY_KEY, profile.id);
+  // Adopt the market's usual currency unless the user already chose one.
+  if (profile.currency && !PropertiesService.getDocumentProperties().getProperty(CURRENCY_PROPERTY_KEY)) {
+    setSelectedCurrency(profile.currency);
+  }
+  return { success: true, profile: profile, currency: getSelectedCurrency() };
+}
+
+/**
+ * A full mortgage calculation: contribution split, market check, schedule and
+ * true cost, in one call so the sidebar does not have to orchestrate it.
+ */
+function calculateMortgage(input) {
+  try {
+    var split = calculateEquitySplit(input.propertyPrice, input.equityPercent, input.equityAmount);
+    if (!split.success) return split;
+
+    var schedule = generateAmortizationSchedule({
+      principal: split.principal,
+      annualRate: Number(input.annualRate),
+      years: Number(input.years),
+      startDate: input.startDate || new Date(),
+      extraPayment: Number(input.extraPayment) || 0,
+      frequency: input.frequency || 'monthly',
+      upfrontFees: Number(input.upfrontFees) || 0,
+      recurringCosts: input.recurringCosts || {}
+    });
+    if (!schedule.success) return schedule;
+
+    return {
+      success: true,
+      equity: split,
+      requirement: checkEquityRequirement(input.profileId, split.propertyPrice, split.principal, split.equityPercent),
+      summary: schedule.summary,
+      schedule: schedule.schedule
+    };
+  } catch (error) {
+    return { success: false, error: error.toString() };
+  }
+}
+
+/**
+ * Creates a sheet the user can type into, so values live in the spreadsheet and
+ * can be edited and recalculated instead of retyped into the sidebar each time.
+ */
+function setupInputsSheet() {
+  try {
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheetByName(INPUTS_SHEET);
+    if (!sheet) sheet = ss.insertSheet(INPUTS_SHEET);
+
+    var currency = getSelectedCurrency();
+    var profile = getLendingProfile(
+      PropertiesService.getDocumentProperties().getProperty(PROFILE_PROPERTY_KEY) || 'generic'
+    );
+
+    var rows = [
+      ['LoanWise Inputs', ''],
+      ['Edit the values in column B, then use "Read inputs from sheet" in the sidebar.', ''],
+      ['', ''],
+      ['Property price', 0],
+      [profile.equityLabel + ' (%)', profile.minPercent || 20],
+      [profile.equityLabel + ' (amount, optional)', ''],
+      ['Loan amount (used when there is no property price)', 0],
+      ['Annual interest rate (%)', 0],
+      ['Term (years)', 20],
+      ['Payment frequency (monthly/biweekly/weekly/semimonthly/quarterly)', 'monthly'],
+      ['Extra payment per period', 0],
+      ['Up-front fees', 0],
+      ['Annual insurance', 0],
+      ['Annual property tax', 0],
+      ['Annual service charge', 0],
+      ['Start date', new Date()]
+    ];
+
+    sheet.getRange(1, 1, rows.length, 2).setValues(rows);
+    sheet.getRange(1, 1).setFontWeight('bold').setFontSize(14);
+    sheet.getRange(2, 1).setFontStyle('italic').setFontColor('#666666');
+    sheet.getRange(4, 1, rows.length - 3, 1).setFontWeight('bold');
+
+    var moneyFormat = currencyNumberFormat(currency);
+    [4, 6, 7, 11, 12, 13, 14, 15].forEach(function (r) {
+      sheet.getRange(r, 2).setNumberFormat(moneyFormat);
+    });
+    sheet.getRange(5, 2).setNumberFormat('0.00"%"');
+    sheet.getRange(8, 2).setNumberFormat('0.00"%"');
+    sheet.getRange(16, 2).setNumberFormat('yyyy-mm-dd');
+    sheet.setColumnWidth(1, 340);
+    sheet.setColumnWidth(2, 180);
+    sheet.getRange(4, 2, rows.length - 3, 1).setBackground('#fff8e1');
+
+    sheet.activate();
+    return { success: true, message: 'Inputs sheet ready. Fill in column B, then read it from the sidebar.' };
+  } catch (error) {
+    return { success: false, error: error.toString() };
+  }
+}
+
+/**
+ * Reads the Inputs sheet back into the shape the sidebar and calculators use.
+ */
+function readInputsFromSheet() {
+  try {
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(INPUTS_SHEET);
+    if (!sheet) {
+      return { success: false, error: 'No inputs sheet yet. Use "Create inputs sheet" first.' };
+    }
+    var values = sheet.getRange(1, 1, 16, 2).getValues();
+    var v = function (row) { return values[row - 1][1]; };
+    var num = function (row) { var n = Number(v(row)); return isFinite(n) ? n : 0; };
+
+    return {
+      success: true,
+      inputs: {
+        propertyPrice: num(4),
+        equityPercent: num(5),
+        equityAmount: v(6) === '' ? '' : num(6),
+        principal: num(7),
+        annualRate: num(8),
+        years: num(9),
+        frequency: String(v(10) || 'monthly').toLowerCase().trim(),
+        extraPayment: num(11),
+        upfrontFees: num(12),
+        recurringCosts: {
+          annualInsurance: num(13),
+          annualPropertyTax: num(14),
+          annualServiceCharge: num(15)
+        },
+        startDate: v(16) instanceof Date ? v(16) : new Date()
+      }
+    };
+  } catch (error) {
+    return { success: false, error: error.toString() };
+  }
+}
+
+/**
+ * Menu wrapper: the sidebar path returns a value, the menu path reports.
+ */
+function setupInputsSheetFromMenu() {
+  var result = setupInputsSheet();
+  var ui = SpreadsheetApp.getUi();
+  ui.alert(result.success ? 'Inputs sheet ready' : 'Could not create inputs sheet',
+    result.success ? result.message : result.error, ui.ButtonSet.OK);
+}
+
+/**
+ * Menu currency picker. The sidebar has a dropdown; this is for users who never
+ * open it.
+ */
+function chooseCurrencyFromMenu() {
+  var ui = SpreadsheetApp.getUi();
+  var current = getSelectedCurrency();
+  var codes = getCurrencies().map(function (c) { return c.code; }).join(', ');
+  var response = ui.prompt(
+    'Set currency',
+    'Currency code to use for this spreadsheet (currently ' + current.code + ').\n\n' +
+    'Fiat and crypto are both supported:\n' + codes,
+    ui.ButtonSet.OK_CANCEL);
+
+  if (response.getSelectedButton() !== ui.Button.OK) return;
+  var wanted = String(response.getResponseText() || '').trim().toUpperCase();
+  if (!wanted) return;
+
+  var matched = getCurrencies().some(function (c) { return c.code === wanted; });
+  if (!matched) {
+    ui.alert('Unknown currency', wanted + ' is not in the list. Nothing was changed.', ui.ButtonSet.OK);
+    return;
+  }
+  setSelectedCurrency(wanted);
+  var now = getSelectedCurrency();
+  ui.alert('Currency set', 'Amounts will now show as ' + formatMoney(1234567.89, now) + ' (' + now.name + ').',
+    ui.ButtonSet.OK);
+}
+
 function include(filename) {
   return HtmlService.createHtmlOutputFromFile(filename).getContent();
 }

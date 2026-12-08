@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <base target="_top">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: #f8f9fa;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .header h2 {
+            color: #2e7d32;
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .tabs {
+            display: flex;
+            margin-bottom: 16px;
+            background: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            background: #f8f9fa;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .tab.active {
+            background: #2e7d32;
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .section {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .section-title {
+            font-weight: bold;
+            color: #2e7d32;
+            margin-bottom: 12px;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+        }
+
+        .section-title .icon {
+            margin-right: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 13px;
+            box-sizing: border-box;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .btn {
+            background: #2e7d32;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 4px 2px;
+            width: 100%;
+        }
+
+        .btn:hover {
+            background: #1b5e20;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .btn-small {
+            width: auto;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .payment-display {
+            background: #e8f5e8;
+            padding: 16px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 12px 0;
+        }
+
+        .payment-amount {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0;
+        }
+
+        .summary-item {
+            background: #f8f9fa;
+            padding: 8px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .summary-label {
+            font-size: 11px;
+            color: #666;
+            margin-bottom: 2px;
+        }
+
+        .summary-value {
+            font-weight: bold;
+            color: #2e7d32;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .comparison-table th,
+        .comparison-table td {
+            border: 1px solid #ddd;
+            padding: 6px;
+            text-align: center;
+        }
+
+        .comparison-table th {
+            background: #2e7d32;
+            color: white;
+            font-weight: bold;
+        }
+
+        .scenario-input {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 4px;
+            margin-bottom: 8px;
+        }
+
+        .scenario-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #2e7d32;
+        }
+
+        .impact-display {
+            background: #fff3cd;
+            padding: 12px;
+            border-radius: 4px;
+            margin-top: 12px;
+        }
+
+        .impact-title {
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 8px;
+        }
+
+        .impact-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+
+        .success {
+            color: #2e7d32;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 13px;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>💰 LoanWise</h2>
+        <p style="margin: 8px 0 0 0; font-size: 13px; color: #666;">
+            Smart loan analysis and amortization tools
+        </p>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs">
+        <button class="tab active" onclick="showTab('calculator')">Calculator</button>
+        <button class="tab" onclick="showTab('schedule')">Schedule</button>
+        <button class="tab" onclick="showTab('comparison')">Compare</button>
+    </div>
+
+    <!-- Calculator Tab -->
+    <div id="calculator-tab" class="tab-content active">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">🧮</span>
+                Loan Calculator
+            </div>
+
+            <div class="form-group">
+                <label>Loan Amount ($):</label>
+                <input type="number" id="loanAmount" placeholder="250000" min="0" step="1000">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Interest Rate (%):</label>
+                    <input type="number" id="interestRate" placeholder="4.5" min="0" max="50" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Loan Term (Years):</label>
+                    <input type="number" id="loanTerm" placeholder="30" min="1" max="50">
+                </div>
+            </div>
+
+            <button class="btn" onclick="calculatePayment()">Calculate Payment</button>
+
+            <div id="paymentResult"></div>
+        </div>
+
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">💡</span>
+                Extra Payment Impact
+            </div>
+
+            <div class="form-group">
+                <label>Extra Monthly Payment ($):</label>
+                <input type="number" id="extraPayment" placeholder="100" min="0" step="50">
+            </div>
+
+            <button class="btn btn-secondary" onclick="calculateExtraImpact()">Calculate Impact</button>
+
+            <div id="impactResult"></div>
+        </div>
+    </div>
+
+    <!-- Schedule Tab -->
+    <div id="schedule-tab" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">📊</span>
+                Amortization Schedule
+            </div>
+
+            <div class="form-group">
+                <label>Loan Amount ($):</label>
+                <input type="number" id="schedLoanAmount" placeholder="250000" min="0" step="1000">
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Interest Rate (%):</label>
+                    <input type="number" id="schedInterestRate" placeholder="4.5" min="0" max="50" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Loan Term (Years):</label>
+                    <input type="number" id="schedLoanTerm" placeholder="30" min="1" max="50">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Start Date:</label>
+                    <input type="date" id="startDate">
+                </div>
+                <div class="form-group">
+                    <label>Extra Payment ($):</label>
+                    <input type="number" id="schedExtraPayment" placeholder="0" min="0" step="50">
+                </div>
+            </div>
+
+            <button class="btn" onclick="generateSchedule()">Generate Schedule</button>
+
+            <div id="scheduleResult"></div>
+        </div>
+    </div>
+
+    <!-- Comparison Tab -->
+    <div id="comparison-tab" class="tab-content">
+        <div class="section">
+            <div class="section-title">
+                <span class="icon">⚖️</span>
+                Loan Comparison
+            </div>
+
+            <div id="scenariosContainer">
+                <!-- Scenarios will be added dynamically -->
+            </div>
+
+            <button class="btn btn-secondary btn-small" onclick="addScenario()">Add Scenario</button>
+            <button class="btn" onclick="compareScenarios()">Compare Loans</button>
+
+            <div id="comparisonResult"></div>
+        </div>
+    </div>
+
+    <script>
+        let scenarioCount = 0;
+
+        // Initialize the sidebar
+        document.addEventListener('DOMContentLoaded', function() {
+            setDefaultDate();
+            addScenario();
+            addScenario();
+        });
+
+        function setDefaultDate() {
+            const today = new Date();
+            document.getElementById('startDate').value = today.toISOString().split('T')[0];
+        }
+
+        // Tab management
+        function showTab(tabName) {
+            // Hide all tabs
+            const tabs = document.querySelectorAll('.tab-content');
+            tabs.forEach(tab => tab.classList.remove('active'));
+
+            const tabButtons = document.querySelectorAll('.tab');
+            tabButtons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // Calculate loan payment
+        function calculatePayment() {
+            const amount = parseFloat(document.getElementById('loanAmount').value);
+            const rate = parseFloat(document.getElementById('interestRate').value);
+            const years = parseFloat(document.getElementById('loanTerm').value);
+
+            if (!amount || !rate || !years) {
+                showError('Please enter all loan parameters');
+                return;
+            }
+
+            document.getElementById('paymentResult').innerHTML = '<div class="loading">Calculating...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(payment) {
+                    displayPaymentResult(amount, rate, years, payment);
+                })
+                .withFailureHandler(showError)
+                .calculateLoanPayment(amount, rate, years);
+        }
+
+        function displayPaymentResult(amount, rate, years, payment) {
+            const totalPayments = years * 12;
+            const totalAmount = payment * totalPayments;
+            const totalInterest = totalAmount - amount;
+
+            document.getElementById('paymentResult').innerHTML = `
+                <div class="payment-display">
+                    <div class="payment-amount">$${payment.toLocaleString()}</div>
+                    <div>Monthly Payment</div>
+                </div>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Total Interest</div>
+                        <div class="summary-value">$${totalInterest.toLocaleString()}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Amount</div>
+                        <div class="summary-value">$${totalAmount.toLocaleString()}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Payments</div>
+                        <div class="summary-value">${totalPayments}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Payoff Date</div>
+                        <div class="summary-value">${years} years</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Calculate extra payment impact
+        function calculateExtraImpact() {
+            const amount = parseFloat(document.getElementById('loanAmount').value);
+            const rate = parseFloat(document.getElementById('interestRate').value);
+            const years = parseFloat(document.getElementById('loanTerm').value);
+            const extra = parseFloat(document.getElementById('extraPayment').value) || 0;
+
+            if (!amount || !rate || !years) {
+                showError('Please enter loan parameters first');
+                return;
+            }
+
+            document.getElementById('impactResult').innerHTML = '<div class="loading">Calculating impact...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        displayImpactResult(result.impact);
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .calculateExtraPaymentImpact(amount, rate, years, extra);
+        }
+
+        function displayImpactResult(impact) {
+            document.getElementById('impactResult').innerHTML = `
+                <div class="impact-display">
+                    <div class="impact-title">Extra Payment Impact</div>
+                    <div class="impact-item">
+                        <span>Interest Saved:</span>
+                        <span><strong>$${impact.interestSaved.toLocaleString()}</strong></span>
+                    </div>
+                    <div class="impact-item">
+                        <span>Time Saved:</span>
+                        <span><strong>${impact.yearsSaved} years</strong></span>
+                    </div>
+                    <div class="impact-item">
+                        <span>New Payoff Time:</span>
+                        <span><strong>${impact.newPayoffTime} payments</strong></span>
+                    </div>
+                    <div class="impact-item">
+                        <span>New Total Interest:</span>
+                        <span><strong>$${impact.newTotalInterest.toLocaleString()}</strong></span>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Generate amortization schedule
+        function generateSchedule() {
+            const loanData = {
+                principal: parseFloat(document.getElementById('schedLoanAmount').value),
+                annualRate: parseFloat(document.getElementById('schedInterestRate').value),
+                years: parseFloat(document.getElementById('schedLoanTerm').value),
+                startDate: document.getElementById('startDate').value,
+                extraPayment: parseFloat(document.getElementById('schedExtraPayment').value) || 0
+            };
+
+            if (!loanData.principal || !loanData.annualRate || !loanData.years || !loanData.startDate) {
+                showError('Please enter all required fields');
+                return;
+            }
+
+            document.getElementById('scheduleResult').innerHTML = '<div class="loading">Generating schedule...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        displayScheduleResult(result);
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .createAmortizationSheet(loanData);
+        }
+
+        function displayScheduleResult(result) {
+            document.getElementById('scheduleResult').innerHTML = `
+                <div class="success">${result.message}</div>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Monthly Payment</div>
+                        <div class="summary-value">$${result.summary.monthlyPayment.toLocaleString()}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Payments</div>
+                        <div class="summary-value">${result.summary.totalPayments}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Interest</div>
+                        <div class="summary-value">$${result.summary.totalInterest.toLocaleString()}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Total Amount</div>
+                        <div class="summary-value">$${result.summary.totalAmount.toLocaleString()}</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Loan comparison
+        function addScenario() {
+            scenarioCount++;
+            const container = document.getElementById('scenariosContainer');
+
+            const scenarioDiv = document.createElement('div');
+            scenarioDiv.className = 'scenario-input';
+            scenarioDiv.id = `scenario${scenarioCount}`;
+            scenarioDiv.innerHTML = `
+                <div class="scenario-title">
+                    Loan Scenario ${scenarioCount}
+                    <button class="btn btn-small" onclick="removeScenario(${scenarioCount})" style="float: right; background: #dc3545;">Remove</button>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Amount ($):</label>
+                        <input type="number" placeholder="250000" min="0" step="1000">
+                    </div>
+                    <div class="form-group">
+                        <label>Rate (%):</label>
+                        <input type="number" placeholder="4.5" min="0" max="50" step="0.01">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Term (Years):</label>
+                    <input type="number" placeholder="30" min="1" max="50">
+                </div>
+            `;
+
+            container.appendChild(scenarioDiv);
+        }
+
+        function removeScenario(id) {
+            const scenario = document.getElementById(`scenario${id}`);
+            if (scenario) {
+                scenario.remove();
+            }
+        }
+
+        function compareScenarios() {
+            const scenarios = [];
+            const scenarioElements = document.querySelectorAll('.scenario-input');
+
+            scenarioElements.forEach(element => {
+                const inputs = element.querySelectorAll('input');
+                if (inputs.length >= 3) {
+                    const amount = parseFloat(inputs[0].value);
+                    const rate = parseFloat(inputs[1].value);
+                    const years = parseFloat(inputs[2].value);
+
+                    if (amount && rate && years) {
+                        scenarios.push({
+                            principal: amount,
+                            annualRate: rate,
+                            years: years,
+                            startDate: new Date().toISOString().split('T')[0]
+                        });
+                    }
+                }
+            });
+
+            if (scenarios.length < 2) {
+                showError('Please enter at least 2 complete scenarios');
+                return;
+            }
+
+            document.getElementById('comparisonResult').innerHTML = '<div class="loading">Comparing loans...</div>';
+
+            google.script.run
+                .withSuccessHandler(function(result) {
+                    if (result.success) {
+                        displayComparisonResult(result);
+                    } else {
+                        showError(result.error);
+                    }
+                })
+                .withFailureHandler(showError)
+                .createComparisonSheet(scenarios);
+        }
+
+        function displayComparisonResult(result) {
+            let tableHTML = `
+                <div class="success">${result.message}</div>
+                <table class="comparison-table">
+                    <tr>
+                        <th>Loan</th>
+                        <th>Payment</th>
+                        <th>Total Interest</th>
+                        <th>Savings</th>
+                    </tr>
+            `;
+
+            result.comparisons.forEach(comp => {
+                tableHTML += `
+                    <tr>
+                        <td>${comp.scenario}</td>
+                        <td>$${comp.monthlyPayment.toLocaleString()}</td>
+                        <td>$${comp.totalInterest.toLocaleString()}</td>
+                        <td>${comp.savings >= 0 ? '+' : ''}$${comp.savings.toLocaleString()}</td>
+                    </tr>
+                `;
+            });
+
+            tableHTML += '</table>';
+            document.getElementById('comparisonResult').innerHTML = tableHTML;
+        }
+
+        // Utility functions
+        function showSuccess(elementId, message) {
+            const element = document.getElementById(elementId);
+            const successDiv = document.createElement('div');
+            successDiv.className = 'success';
+            successDiv.textContent = message;
+            element.appendChild(successDiv);
+            setTimeout(() => successDiv.remove(), 3000);
+        }
+
+        function showError(error) {
+            const message = error.message || error.toString();
+            console.error('Error:', error);
+            alert('Error: ' + message);
+        }
+    </script>
+</body>
+</html>
